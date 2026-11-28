@@ -16,7 +16,6 @@
     <link rel="stylesheet" href="css/default.css" />
     <link rel="stylesheet" href="css/global.css" />
     <link rel="stylesheet" href="css/cardapio-de-natal.css" />
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   </head>
   <body class="antialiased min-h-screen relative">
     
@@ -61,16 +60,6 @@
           </p>
         </div>
       </header>
-
-      <!-- BANNER PROMOCIONAL (CORRIGIDO PARA RESPONSIVIDADE) -->
-      <div class="w-full bg-[#fdfbf7] border-b border-[#e6dccf]">
-        <img
-          src="assets/images/promotions/promotion_natal.png"
-          alt="Promoção Sorteio de Natal"
-          class="w-full h-auto block"
-          onerror="this.style.display='none'" 
-        />
-      </div>
 
       <main class="p-6 md:p-12">
         <!-- INTRO -->
@@ -331,7 +320,7 @@
         </div>
 
         <!-- SECTION 3: OUTROS -->
-        <div class="grid md:grid-cols-2 gap-8 mb-8">
+        <div class="grid md:grid-cols-2 gap-8">
           <!-- Bolos e Rabanada -->
           <div
             class="bg-white p-6 rounded-xl border border-gray-100 shadow-md relative overflow-hidden"
@@ -441,47 +430,6 @@
               </div>
             </div>
           </div>
-        </div>
-
-        <!-- SECTION 4: SORTEIO -->
-        <div class="mt-12 bg-gradient-to-br from-[#8b0000] to-[#600000] rounded-xl text-white p-6 md:p-8 relative overflow-hidden shadow-lg border-2 border-[#c9a227]">
-             <!-- Decorative stars -->
-             <div class="absolute top-2 right-2 text-[#c9a227] opacity-30 text-4xl"><i class="fas fa-star"></i></div>
-             <div class="absolute bottom-2 left-2 text-[#c9a227] opacity-30 text-4xl"><i class="fas fa-gift"></i></div>
-
-             <div class="relative z-10 text-center">
-                <h3 class="serif-font text-3xl md:text-4xl text-[#c9a227] mb-4 drop-shadow-md">
-                   <i class="fas fa-gifts mr-2"></i> Sorteio de Natal
-                </h3>
-                
-                <div class="bg-white/10 rounded-lg p-4 backdrop-blur-sm border border-white/20 mb-6">
-                   <p class="text-xl font-bold mb-2 text-[#f3e5d8]">Prêmio: <span class="text-[#c9a227]">Um delicioso Pavê Dois Amores! ✨</span></p>
-                   <p class="text-sm md:text-base mb-1"><i class="far fa-calendar-alt mr-2"></i> Data do sorteio: <strong>24/12 às 10h</strong></p>
-                </div>
-
-                <div class="grid md:grid-cols-2 gap-6 text-left max-w-3xl mx-auto mb-8 text-sm md:text-base">
-                   <div>
-                      <h4 class="font-bold text-[#c9a227] mb-2 border-b border-white/20 pb-1">Como participar:</h4>
-                      <ul class="space-y-2 list-none">
-                         <li><i class="fas fa-check text-green-400 mr-2"></i> Curtir a foto oficial no Instagram</li>
-                         <li><i class="fas fa-check text-green-400 mr-2"></i> Seguir <a href="https://www.instagram.com/nessaconfeitariaartistica/" target="_blank" class="underline decoration-[#c9a227] hover:text-[#c9a227]">@nessaconfeitariaartistica</a></li>
-                         <li><i class="fas fa-check text-green-400 mr-2"></i> Marcar 3 amigos na postagem</li>
-                      </ul>
-                   </div>
-                   <div>
-                      <h4 class="font-bold text-[#c9a227] mb-2 border-b border-white/20 pb-1">Regra Importante:</h4>
-                      <ul class="space-y-2 list-none">
-                         <li><i class="fas fa-exclamation-circle text-[#c9a227] mr-2"></i> Comprar qualquer doce de Natal conosco até dia <strong>19/12</strong>.</li>
-                      </ul>
-                   </div>
-                </div>
-
-                <a href="https://www.instagram.com/p/DSLVwcfkoUS/?utm_source=ig_web_button_share_sheet&igsh=MzRlODBiNWFlZA==" target="_blank" 
-                   class="inline-block bg-[#c9a227] text-[#8b0000] font-bold py-3 px-8 rounded-full shadow-lg hover:bg-[#e6cfa3] hover:scale-105 transition-all duration-300">
-                   <i class="fab fa-instagram mr-2"></i> Ir para a Foto Oficial
-                </a>
-                <p class="text-xs opacity-70 mt-4 italic">Consulte outras informações no post oficial.</p>
-             </div>
         </div>
 
       </main>

@@ -54,6 +54,17 @@
     return document.getElementById(id);
   }
 
+  function escaparHTML(str) {
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  /* Preço numérico do JSON; sem ele (ex: tamanhos), lê o rótulo */
+  function precoDe(obj) {
+    return typeof obj.preco === 'number' ? obj.preco : window.Carrinho.parsePrecoBRL(obj.precoLabel);
+  }
+
   function mostrarLoading() {
     $id('estado-loading').classList.remove('hidden');
     $id('estado-erro').classList.add('hidden');
@@ -173,7 +184,7 @@
         $id('titulo-sabores').textContent = produto.saboresTitulo;
       }
       $id('lista-sabores').innerHTML = produto.sabores
-        .map((s) => `<li>${s}</li>`)
+        .map((s) => `<li>${escaparHTML(s)}</li>`)
         .join('');
       $id('bloco-sabores').classList.remove('hidden');
     } else if (produto.grupos && produto.grupos.length > 0) {
@@ -182,8 +193,8 @@
         .map(
           (g) =>
             `<li class="grupo-item">
-               <strong>${g.titulo}</strong>
-               <ul>${g.opcoes.map((op) => `<li>${op}</li>`).join('')}</ul>
+               <strong>${escaparHTML(g.titulo)}</strong>
+               <ul>${g.opcoes.map((op) => `<li>${escaparHTML(op)}</li>`).join('')}</ul>
              </li>`
         )
         .join('');
@@ -196,9 +207,9 @@
         .map(
           (t) => `
           <div class="tamanho-linha">
-            <span class="tamanho-nome">${t.nome}</span>
-            <span class="tamanho-fatias">${t.fatias || ''}</span>
-            <span class="tamanho-preco">${t.precoLabel}</span>
+            <span class="tamanho-nome">${escaparHTML(t.nome)}</span>
+            <span class="tamanho-fatias">${escaparHTML(t.fatias || '')}</span>
+            <span class="tamanho-preco">${escaparHTML(t.precoLabel)}</span>
           </div>`
         )
         .join('');
@@ -211,7 +222,7 @@
         $id('titulo-features').textContent = produto.detalhesTitulo;
       }
       $id('lista-features').innerHTML = produto.detalhes
-        .map((d) => `<li>${d}</li>`)
+        .map((d) => `<li>${escaparHTML(d)}</li>`)
         .join('');
       $id('bloco-features').classList.remove('hidden');
     }
@@ -240,8 +251,8 @@
             <span class="relacionado-card-icone">
               <i class="${cat.icone}" aria-hidden="true"></i>
             </span>
-            <h4>${r.nome}</h4>
-            <span class="rel-preco">${r.precoLabel}${r.precoPor ? ' / ' + r.precoPor : ''}</span>
+            <h4>${escaparHTML(r.nome)}</h4>
+            <span class="rel-preco">${escaparHTML(r.precoLabel)}${r.precoPor ? ' / ' + escaparHTML(r.precoPor) : ''}</span>
           </a>`
         )
         .join('');
@@ -325,7 +336,7 @@
           id:           produto.id,
           variante:     tamanhoAtivo.nome,
           nome:         produto.nome,
-          preco:        window.Carrinho.parsePrecoBRL(tamanhoAtivo.precoLabel),
+          preco:        precoDe(tamanhoAtivo),
           precoLabel:   tamanhoAtivo.precoLabel,
           unidade:      'unidade',
           pedidoMinimo: minimo,
@@ -347,8 +358,8 @@
         <div class="produto-modo-preco-opcoes">
           ${produto.tamanhos.map((t, i) => `
             <button class="produto-modo-preco-btn${i === 0 ? ' ativo' : ''}" data-idx="${i}" type="button">
-              ${t.nome.split(' \u2014 ')[0].replace(/^Tamanho /, '')}
-              <small>${t.fatias ? t.fatias + ' · ' : ''}${t.precoLabel}</small>
+              ${escaparHTML(t.nome.split(' \u2014 ')[0].replace(/^Tamanho /, ''))}
+              <small>${t.fatias ? escaparHTML(t.fatias) + ' · ' : ''}${escaparHTML(t.precoLabel)}</small>
             </button>
           `).join('')}
         </div>
@@ -382,7 +393,7 @@
       const precos = temModoCento
         ? {
             un:    { preco: window.Carrinho.parsePrecoBRL(produto.precoUnidade), precoLabel: produto.precoUnidade, unidade: 'unidade', minimo, passo: (temSabores && minimo >= 20) ? 20 : 1 },
-            cento: { preco: window.Carrinho.parsePrecoBRL(produto.precoLabel),   precoLabel: produto.precoLabel,   unidade: 'cento',   minimo: 1, passo: 1 },
+            cento: { preco: precoDe(produto),                                    precoLabel: produto.precoLabel,   unidade: 'cento',   minimo: 1, passo: 1 },
           }
         : null;
 
@@ -399,7 +410,7 @@
         const cfg = temModoCento ? precos[modoPreco] : {
           preco:      produto.precoUnidade
             ? window.Carrinho.parsePrecoBRL(produto.precoUnidade)
-            : window.Carrinho.parsePrecoBRL(produto.precoLabel),
+            : precoDe(produto),
           precoLabel: produto.precoUnidade || produto.precoLabel,
           unidade:    produto.precoUnidade ? 'unidade' : (produto.precoPor || 'unidade'),
           minimo,
@@ -435,10 +446,10 @@
           <span class="produto-modo-preco-label">Calcular por</span>
           <div class="produto-modo-preco-opcoes">
             <button class="produto-modo-preco-btn ativo" data-modo="un" type="button">
-              Unidade <small>${produto.precoUnidade}</small>
+              Unidade <small>${escaparHTML(produto.precoUnidade)}</small>
             </button>
             <button class="produto-modo-preco-btn" data-modo="cento" type="button">
-              Cento <small>${produto.precoLabel}</small>
+              Cento <small>${escaparHTML(produto.precoLabel)}</small>
             </button>
           </div>
         `;

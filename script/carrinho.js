@@ -14,16 +14,18 @@
   // ═══════════════════════════════════════════════════════════════════════
 
   const STORAGE_KEY = 'lcd_carrinho_v1';
+  const STORAGE_VERSION = 2;
 
   /* ── Formatação de moeda ── */
 
   function parsePrecoBRL(label) {
     if (!label) return 0;
-    return (
-      parseFloat(
-        label.replace(/R\$\s*/g, '').replace(/\./g, '').replace(',', '.')
-      ) || 0
-    );
+    /* Extrai o número após R$ mesmo com prefixos como "a partir de" */
+    const match = String(label).match(/R\$\s*([\d.,]+)/);
+    if (match) {
+      return parseFloat(match[1].replace(/\./g, '').replace(',', '.')) || 0;
+    }
+    return 0;
   }
 
   function formatBRL(valor) {
@@ -34,6 +36,25 @@
      STORE — Estado e persistência em localStorage
   ══════════════════════════════════════════════════════════════════════ */
 
+  /* Normaliza um item salvo; retorna null se não der para aproveitá-lo */
+  function _migrarItem(i) {
+    if (!i || typeof i.id !== 'string' || !i.id) return null;
+    if (typeof i.nome !== 'string' || !i.nome) return null;
+    if (!Number.isInteger(i.quantidade) || i.quantidade < 1) return null;
+    if (i.saboresSelecionados && !Array.isArray(i.saboresSelecionados)) return null;
+    if (i.distribuicao && typeof i.distribuicao !== 'object') return null;
+    // preco 0 vinha de rótulos "a partir de R$ …": recalcula pelo rótulo
+    const preco = Number.isFinite(i.preco) && i.preco > 0 ? i.preco : parsePrecoBRL(i.precoLabel);
+    if (!preco) return null;
+    return {
+      ...i,
+      preco,
+      precoLabel: i.precoLabel || formatBRL(preco),
+      unidade: typeof i.unidade === 'string' && i.unidade ? i.unidade : 'unidade',
+      variante: typeof i.variante === 'string' ? i.variante : '',
+    };
+  }
+
   const Store = {
     _itens: [],
 
@@ -41,8 +62,12 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
-        // Garante campo unidade em itens salvos antes da migração da chave
-        this._itens = parsed.map((i) => ({ unidade: 'unidade', ...i }));
+        // Formato antigo: array puro. Formato atual: { versao, itens }
+        const lista = Array.isArray(parsed) ? parsed : parsed?.itens;
+        this._itens = Array.isArray(lista)
+          ? lista.map(_migrarItem).filter(Boolean)
+          : [];
+        if (Array.isArray(parsed)) this.salvar();
       } catch {
         this._itens = [];
       }
@@ -50,7 +75,10 @@
 
     salvar() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(this._itens));
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ versao: STORAGE_VERSION, itens: this._itens })
+        );
       } catch {}
       document.dispatchEvent(new CustomEvent('carrinho:atualizado'));
     },
@@ -201,7 +229,7 @@
       el.setAttribute('aria-live', 'polite');
       document.body.appendChild(el);
     }
-    el.innerHTML = `<i class="fas fa-check-circle" aria-hidden="true"></i> <strong>${nome}</strong> adicionado ao pedido!`;
+    el.innerHTML = `<i class="fas fa-check-circle" aria-hidden="true"></i> <strong>${esc(nome)}</strong> adicionado ao pedido!`;
     el.classList.remove('saindo');
     el.classList.add('visivel');
     clearTimeout(el._timer);
@@ -871,13 +899,14 @@
           // Itens com distribuição (docinhos em cento) ficam fixos; itens com apenas saboresSelecionados permitem ajuste de qty
           const isDist       = !!item.distribuicao;
           const varianteStr  = (!isDist && item.variante && !item.variante.startsWith('__dist_'))
-            ? `<small class="item-variante">${item.variante}</small>`
+            ? `<small class="item-variante">${esc(item.variante)}</small>`
             : '';
           const unStr        =
             item.unidade && item.unidade !== 'unidade'
-              ? `<span class="item-unidade-tag">${item.unidade}</span>`
+              ? `<span class="item-unidade-tag">${esc(item.unidade)}</span>`
               : '';
-          const vEscapado    = (item.variante || '').replace(/"/g, '&quot;');
+          const vEscapado    = esc(item.variante || '');
+          const porStr       = item.unidade === 'cento' ? 'cento' : 'un';
           const minimo       = item.pedidoMinimo || 1;
           const noMinimo     = item.quantidade <= minimo;
           const avisoMin     = (!isDist && minimo > 1)
@@ -889,12 +918,12 @@
             ? `<div class="item-distribuicao">` +
               Object.entries(item.distribuicao)
                 .filter(([, q]) => q > 0)
-                .map(([s, q]) => `<span>${s}: ${q}</span>`)
+                .map(([s, q]) => `<span>${esc(s)}: ${esc(q)}</span>`)
                 .join('') +
               `</div>`
             : item.saboresSelecionados && item.saboresSelecionados.length
               ? `<div class="item-distribuicao">` +
-                item.saboresSelecionados.map((s) => `<span>${s}</span>`).join('') +
+                item.saboresSelecionados.map((s) => `<span>${esc(s)}</span>`).join('') +
                 `</div>`
               : '';
 
@@ -902,18 +931,18 @@
             ? `<span class="item-qtd item-qtd-fixed">${item.quantidade}x</span>`
             : `<button class="item-btn-qtd${noMinimo ? ' item-btn-remover-min' : ''}"
                     data-acao="decrementar"
-                    data-id="${item.id}"
+                    data-id="${esc(item.id)}"
                     data-variante="${vEscapado}"
-                    data-unidade="${item.unidade || 'unidade'}"
+                    data-unidade="${esc(item.unidade || 'unidade')}"
                     aria-label="${labelDecr}"
                     title="${labelDecr}"
                   ><i class="fas fa-${noMinimo ? 'trash-alt' : 'minus'}" aria-hidden="true"></i></button>
                   <span class="item-qtd">${item.quantidade}</span>
                   <button class="item-btn-qtd"
                     data-acao="incrementar"
-                    data-id="${item.id}"
+                    data-id="${esc(item.id)}"
                     data-variante="${vEscapado}"
-                    data-unidade="${item.unidade || 'unidade'}"
+                    data-unidade="${esc(item.unidade || 'unidade')}"
                     aria-label="Aumentar quantidade"
                   ><i class="fas fa-plus" aria-hidden="true"></i></button>`;
 
@@ -921,7 +950,7 @@
             <div class="carrinho-item" role="listitem">
               <div class="item-linha-topo">
                 <div class="item-info-left">
-                  <span class="item-nome">${item.nome}${varianteStr}</span>
+                  <span class="item-nome">${esc(item.nome)}${varianteStr}</span>
                   ${unStr}
                 </div>
                 <div class="item-controles">
@@ -930,15 +959,15 @@
               </div>
               ${distHTML}
               <div class="item-linha-sub">
-                <span class="item-preco-unit">${item.precoLabel} / un${avisoMin}</span>
+                <span class="item-preco-unit">${esc(item.precoLabel)} / ${porStr}${avisoMin}</span>
                 <div class="item-sub-direita">
                   <span class="item-subtotal">${sub}</span>
                   <button class="item-btn-remover"
                     data-acao="remover"
-                    data-id="${item.id}"
+                    data-id="${esc(item.id)}"
                     data-variante="${vEscapado}"
-                    data-unidade="${item.unidade || 'unidade'}"
-                    aria-label="Remover ${item.nome}"
+                    data-unidade="${esc(item.unidade || 'unidade')}"
+                    aria-label="Remover ${esc(item.nome)}"
                     title="Remover item"
                   ><i class="fas fa-trash-alt" aria-hidden="true"></i></button>
                 </div>

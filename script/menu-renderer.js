@@ -161,6 +161,11 @@
     return 0;
   }
 
+  /* Preço numérico do JSON; sem ele (ex: tamanhos), lê o rótulo */
+  function precoDe(obj) {
+    return typeof obj.preco === 'number' ? obj.preco : parsePrecoBRL(obj.precoLabel);
+  }
+
   /* ── Renderização do header ── */
 
   function renderHeader(cat, config, categoriaData) {
@@ -246,7 +251,7 @@
           cartPrecoLabel = produto.precoUnidade;
           cartUnidade    = 'unidade';
         } else {
-          cartPreco      = parsePrecoBRL(produto.precoLabel);
+          cartPreco      = precoDe(produto);
           cartPrecoLabel = produto.precoLabel || '';
           cartUnidade    = produto.precoPor || 'unidade';
         }
@@ -257,7 +262,7 @@
         const extraCentoAttrs = temModoCento
           ? ` data-preco-un="${parsePrecoBRL(produto.precoUnidade)}"` +
             ` data-preco-un-label="${escaparHTML(produto.precoUnidade)}"` +
-            ` data-preco-cento="${parsePrecoBRL(produto.precoLabel)}"` +
+            ` data-preco-cento="${precoDe(produto)}"` +
             ` data-preco-cento-label="${escaparHTML(produto.precoLabel)}"` +
             ` data-min-cento="1"` +
             ` data-pedido-minimo-un="${produto.pedidoMinimo || 1}"`
@@ -282,7 +287,7 @@
                  return `<button
                    class="produto-modo-toggle-btn${i === 0 ? ' ativo' : ''}"
                    data-tamanho-idx="${i}"
-                   data-preco="${parsePrecoBRL(t.precoLabel)}"
+                   data-preco="${precoDe(t)}"
                    data-preco-label="${escaparHTML(t.precoLabel)}"
                    data-variante="${escaparHTML(t.nome)}"
                    type="button">${escaparHTML(label)}</button>`;
@@ -311,7 +316,7 @@
                   class="btn-adicionar-item"
                   data-id="${produto.id}"
                   data-nome="${escaparHTML(produto.nome)}"
-                  data-preco="${parsePrecoBRL(tamanhoPadrao.precoLabel)}"
+                  data-preco="${precoDe(tamanhoPadrao)}"
                   data-preco-label="${escaparHTML(tamanhoPadrao.precoLabel)}"
                   data-unidade="unidade"
                   data-variante="${escaparHTML(tamanhoPadrao.nome)}"
@@ -429,7 +434,7 @@
           class="kit-item-toggle-btn"
           data-id="${p.id}"
           data-nome="${escaparHTML(p.nome)}"
-          data-preco="${parsePrecoBRL(p.precoLabel)}"
+          data-preco="${precoDe(p)}"
           aria-pressed="false"
           type="button"
         ><i class="fas fa-check" aria-hidden="true"></i></button>
