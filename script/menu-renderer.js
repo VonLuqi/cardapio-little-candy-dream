@@ -562,7 +562,7 @@
         Entre em contato pelo WhatsApp e criamos algo especial para você!
       </p>
       <a
-        href="https://wa.link/nc5ren"
+        href="https://wa.me/5534984043941?text=Ol%C3%A1!%20Gostaria%20de%20fazer%20um%20pedido!"
         target="_blank"
         rel="noopener noreferrer"
         class="cta-whatsapp"
@@ -589,7 +589,7 @@
       <p>Transformando sonhos em doces momentos.</p>
       <p style="font-size:0.8rem; opacity:0.65;">Os produtos podem conter glúten, lactose e oleaginosas.</p>
       <div class="footer-icons">
-        <a href="https://wa.link/nc5ren" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+        <a href="https://wa.me/5534984043941?text=Ol%C3%A1!%20Gostaria%20de%20fazer%20um%20pedido!" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
           <i class="fab fa-whatsapp" aria-hidden="true"></i>
         </a>
         <a href="https://www.instagram.com/nessaconfeitariaartistica/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">

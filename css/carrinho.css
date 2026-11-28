@@ -86,18 +86,84 @@ body.carrinho-open {
   border-color: #fecaca;
 }
 
-/* ── Lista de itens ── */
-.carrinho-itens {
+/* ── Corpo rolável: itens + dados do pedido ── */
+.carrinho-corpo {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  padding: 0.25rem 0;
   scrollbar-width: thin;
   scrollbar-color: #e6dccf transparent;
 }
-.carrinho-itens::-webkit-scrollbar { width: 5px; }
-.carrinho-itens::-webkit-scrollbar-thumb {
+.carrinho-corpo::-webkit-scrollbar { width: 5px; }
+.carrinho-corpo::-webkit-scrollbar-thumb {
   background-color: #e6dccf;
   border-radius: 9999px;
+}
+
+/* ── Lista de itens ── */
+.carrinho-itens {
+  padding: 0.25rem 0;
+}
+
+/* ── Dados opcionais do pedido ── */
+.carrinho-dados {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1rem 1.25rem;
+}
+.carrinho-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #5d4037;
+}
+.carrinho-campo input {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid #e6dccf;
+  border-radius: 0.5rem;
+  background-color: white;
+  /* 1rem evita zoom automático no iOS ao focar */
+  font: 400 1rem var(--font-sans, 'Lato', sans-serif);
+  color: #4a4a4a;
+}
+.carrinho-entrega {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.carrinho-entrega button {
+  min-height: 44px;
+  border: 1.5px solid #e6dccf;
+  border-radius: 0.5rem;
+  background-color: white;
+  font: 600 0.875rem var(--font-sans, 'Lato', sans-serif);
+  color: #5d4037;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.carrinho-entrega button[aria-pressed="true"] {
+  background-color: #5d4037;
+  border-color: #5d4037;
+  color: white;
+}
+.carrinho-campo input:focus-visible,
+.carrinho-entrega button:focus-visible {
+  outline: 2px solid #5d4037;
+  outline-offset: 2px;
+}
+.carrinho-data-aviso {
+  display: none;
+  font-weight: 400;
+  color: #8b0000;
+}
+#carrinho-data:out-of-range ~ .carrinho-data-aviso {
+  display: block;
 }
 
 /* ── Item do carrinho ── */
@@ -130,9 +196,6 @@ body.carrinho-open {
   font-size: 0.88rem;
   font-weight: 600;
   color: #3a3a3a;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .item-variante {
@@ -324,6 +387,7 @@ body.carrinho-open {
 
 /* Campo de observações */
 .carrinho-obs-wrap {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 0.3rem;

@@ -52,11 +52,33 @@
       precoLabel: i.precoLabel || formatBRL(preco),
       unidade: typeof i.unidade === 'string' && i.unidade ? i.unidade : 'unidade',
       variante: typeof i.variante === 'string' ? i.variante : '',
+      tamanho: typeof i.tamanho === 'string' ? i.tamanho : '',
     };
+  }
+
+  /* Data local de hoje em aaaa-mm-dd (mesmo formato do input date) */
+  function hojeISO() {
+    const d = new Date();
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  }
+
+  /* Dados opcionais do pedido; descarta o que for inválido ou data vencida */
+  function _migrarDados(d) {
+    return {
+      nome: typeof d?.nome === 'string' ? d.nome : '',
+      data: typeof d?.data === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.data) && d.data >= hojeISO() ? d.data : '',
+      entrega: d?.entrega === 'Retirada' || d?.entrega === 'Entrega' ? d.entrega : '',
+    };
+  }
+
+  /* Nome do tamanho para exibir (em itens com sabores a variante é uma chave interna) */
+  function rotuloVariante(i) {
+    return i.variante && i.variante.startsWith('__dist_') ? i.tamanho || '' : i.variante || '';
   }
 
   const Store = {
     _itens: [],
+    _dados: _migrarDados(),
 
     carregar() {
       try {
@@ -67,24 +89,39 @@
         this._itens = Array.isArray(lista)
           ? lista.map(_migrarItem).filter(Boolean)
           : [];
+        this._dados = _migrarDados(parsed?.dados);
         if (Array.isArray(parsed)) this.salvar();
       } catch {
         this._itens = [];
       }
     },
 
-    salvar() {
+    _gravar() {
       try {
         localStorage.setItem(
           STORAGE_KEY,
-          JSON.stringify({ versao: STORAGE_VERSION, itens: this._itens })
+          JSON.stringify({ versao: STORAGE_VERSION, itens: this._itens, dados: this._dados })
         );
       } catch {}
+    },
+
+    salvar() {
+      this._gravar();
       document.dispatchEvent(new CustomEvent('carrinho:atualizado'));
     },
 
     getItens() {
       return [...this._itens];
+    },
+
+    getDados() {
+      return { ...this._dados };
+    },
+
+    /* Não redesenha a lista: só persiste o campo digitado */
+    setDado(campo, valor) {
+      this._dados[campo] = valor;
+      this._gravar();
     },
 
     getTotal() {
@@ -102,7 +139,7 @@
     adicionar(item) {
       // Itens com distribuição de sabores são sempre entradas separadas
       if (item.distribuicao || item.saboresSelecionados) {
-        item = { ...item, variante: '__dist_' + _uid() };
+        item = { ...item, tamanho: item.variante || '', variante: '__dist_' + _uid() };
       }
       const chave = this._chave(item.id, item.variante, item.unidade);
       const existente = this._itens.find(
@@ -173,7 +210,7 @@
 
     const linhas = itens.map((i) => {
       const sub      = formatBRL(i.preco * i.quantidade);
-      const variante = (i.variante && !i.variante.startsWith('__dist_')) ? ` (${i.variante})` : '';
+      const variante = rotuloVariante(i) ? ` (${rotuloVariante(i)})` : '';
       const unLabel  = i.unidade && i.unidade !== 'unidade' ? ` [${i.unidade}]` : '';
       let distStr = '';
       if (i.distribuicao) {
@@ -198,10 +235,19 @@
     const obsStr =
       obs && obs.trim() ? `\n\n_Observações: ${obs.trim()}_` : '';
 
+    const { nome, data, entrega } = Store.getDados();
+    const dadosLinhas = [
+      nome.trim() ? `Nome: ${nome.trim()}` : '',
+      data >= hojeISO() ? `Para: ${data.split('-').reverse().join('/')}` : '',
+      entrega,
+    ].filter(Boolean);
+    const dadosStr = dadosLinhas.length ? `\n\n${dadosLinhas.join('\n')}` : '';
+
     return (
       `Olá! Gostaria de fazer o seguinte pedido na *Little Candy Dream*\n\n` +
       linhas.join('\n') +
       `\n\n*Total: ${total}*` +
+      dadosStr +
       obsStr +
       `\n\nAguardo confirmação!`
     );
@@ -717,24 +763,45 @@
             </button>
           </header>
 
-          <div id="carrinho-itens" class="carrinho-itens" role="list"></div>
+          <div class="carrinho-corpo">
+            <div id="carrinho-itens" class="carrinho-itens" role="list"></div>
+
+            <div class="carrinho-dados">
+              <label class="carrinho-campo">
+                <span>Nome (opcional)</span>
+                <input id="carrinho-nome" type="text" autocomplete="name" maxlength="60">
+              </label>
+              <label class="carrinho-campo">
+                <span>Data desejada (opcional)</span>
+                <input id="carrinho-data" type="date">
+                <small class="carrinho-data-aviso">Data no passado: não vai na mensagem.</small>
+              </label>
+              <div class="carrinho-campo" role="group" aria-labelledby="carrinho-entrega-label">
+                <span id="carrinho-entrega-label">Retirada ou entrega (opcional)</span>
+                <div class="carrinho-entrega">
+                  <button type="button" data-entrega="Retirada" aria-pressed="false">Retirada</button>
+                  <button type="button" data-entrega="Entrega" aria-pressed="false">Entrega</button>
+                </div>
+              </div>
+              <div class="carrinho-obs-wrap">
+                <label for="carrinho-obs" class="carrinho-obs-label">
+                  <i class="fas fa-pencil-alt" aria-hidden="true"></i>
+                  Observações (opcional)
+                </label>
+                <textarea
+                  id="carrinho-obs"
+                  class="carrinho-obs-textarea"
+                  placeholder="Ex: sem amendoim, embrulho especial, endereço de entrega…"
+                  rows="3"
+                ></textarea>
+              </div>
+            </div>
+          </div>
 
           <footer class="carrinho-rodape" id="carrinho-rodape">
             <div class="carrinho-total-wrap">
               <span class="carrinho-total-label">Total do pedido</span>
               <span class="carrinho-total-valor" id="carrinho-total-valor">R$ 0,00</span>
-            </div>
-            <div class="carrinho-obs-wrap">
-              <label for="carrinho-obs" class="carrinho-obs-label">
-                <i class="fas fa-pencil-alt" aria-hidden="true"></i>
-                Observações (opcional)
-              </label>
-              <textarea
-                id="carrinho-obs"
-                class="carrinho-obs-textarea"
-                placeholder="Ex: sem amendoim, embrulho especial, endereço de entrega…"
-                rows="3"
-              ></textarea>
             </div>
             <button id="btn-finalizar-whatsapp" class="btn-finalizar-whatsapp">
               <i class="fab fa-whatsapp" aria-hidden="true"></i>
@@ -766,7 +833,30 @@
       this.badge = document.getElementById('carrinho-badge');
     },
 
+    _bindDados() {
+      const campos = { nome: 'carrinho-nome', data: 'carrinho-data' };
+      Object.entries(campos).forEach(([campo, id]) => {
+        const input = document.getElementById(id);
+        input.value = Store.getDados()[campo];
+        input.addEventListener('input', () => Store.setDado(campo, input.value));
+      });
+
+      /* Retirada / Entrega: tocar na opção marcada desmarca */
+      const botoes = this.sidebar.querySelectorAll('[data-entrega]');
+      const marcar = () => botoes.forEach((b) =>
+        b.setAttribute('aria-pressed', String(b.dataset.entrega === Store.getDados().entrega))
+      );
+      botoes.forEach((b) => b.addEventListener('click', () => {
+        const jaMarcado = Store.getDados().entrega === b.dataset.entrega;
+        Store.setDado('entrega', jaMarcado ? '' : b.dataset.entrega);
+        marcar();
+      }));
+      marcar();
+    },
+
     _bindEventos() {
+      this._bindDados();
+
       // Abrir
       this.floatBtn.addEventListener('click', () => this.abrir());
 
@@ -850,6 +940,7 @@
     },
 
     abrir() {
+      document.getElementById('carrinho-data').min = hojeISO();
       this.sidebar.classList.add('aberto');
       this.overlay.classList.add('visivel');
       document.body.classList.add('carrinho-open');
@@ -898,8 +989,8 @@
           const sub          = formatBRL(item.preco * item.quantidade);
           // Itens com distribuição (docinhos em cento) ficam fixos; itens com apenas saboresSelecionados permitem ajuste de qty
           const isDist       = !!item.distribuicao;
-          const varianteStr  = (!isDist && item.variante && !item.variante.startsWith('__dist_'))
-            ? `<small class="item-variante">${esc(item.variante)}</small>`
+          const varianteStr  = rotuloVariante(item)
+            ? `<small class="item-variante">${esc(rotuloVariante(item))}</small>`
             : '';
           const unStr        =
             item.unidade && item.unidade !== 'unidade'

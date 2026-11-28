@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  const WHATSAPP_URL = 'https://wa.link/nc5ren';
+  const WHATSAPP_URL = 'https://wa.me/5534984043941?text=Ol%C3%A1!%20Gostaria%20de%20fazer%20um%20pedido!';
 
   /** Mapeamento de categoria → configuração visual */
   const CATEGORIAS = {
@@ -480,7 +480,9 @@
     mostrarLoading();
 
     const params = new URLSearchParams(window.location.search);
-    const produtoId = params.get('id');
+    const idPedido = params.get('id');
+    /* Link antigo: o Cake Pop foi unificado ao Popcake */
+    const produtoId = idPedido === 'cake-pop' ? 'popcake' : idPedido;
 
     if (!produtoId) {
       mostrarErro();

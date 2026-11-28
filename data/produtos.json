@@ -2,7 +2,7 @@
   "meta": {
     "confeitaria": "Little Candy Dream",
     "instagram": "https://www.instagram.com/nessaconfeitariaartistica/",
-    "whatsapp": "https://wa.link/nc5ren",
+    "whatsapp": "https://wa.me/5534984043941?text=Ol%C3%A1!%20Gostaria%20de%20fazer%20um%20pedido!",
     "observacaoGeral": "Produtos podem conter traços de glúten, lactose e oleaginosas."
   },
   "categorias": [
@@ -84,9 +84,9 @@
       "categoria": "classico",
       "subcategoria": "Popcakes",
       "ordem": 2,
-      "nome": "Popcake",
+      "nome": "Popcake (Cake Pop)",
       "descricaoCurta": "Bolo no palito, recheado e coberto com chocolate",
-      "descricao": "Popcake é um doce irresistível: bolinho úmido no palito, coberto com chocolate ou candy melts coloridos. Perfeito para festas infantis e eventos.",
+      "descricao": "Popcake (Cake Pop) é um doce irresistível: bolinho úmido no palito, coberto com chocolate branco, ao leite ou candy melts coloridos. Perfeito para festas infantis e eventos de qualquer tema.",
       "precoLabel": "R$ 4,00",
       "preco": 4,
       "precoPor": "unidade (Tamanho P)",
@@ -95,6 +95,8 @@
         { "nome": "Tamanho P", "fatias": "Porção menor, ideal para festas", "precoLabel": "R$ 4,00" },
         { "nome": "Tamanho M", "fatias": "Mais recheio e sabor", "precoLabel": "R$ 7,00" }
       ],
+      "sabores": ["Chocolate ao Leite", "Chocolate Branco"],
+      "saboresTitulo": "Cobertura",
       "imagem": null,
       "disponivel": true,
       "destaque": false
@@ -341,25 +343,6 @@
       "preco": 3,
       "precoPor": "unidade",
       "precoMinimo": false,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
-    },
-
-    {
-      "id": "cake-pop",
-      "categoria": "docinhos",
-      "subcategoria": "Outras Opções",
-      "ordem": 12,
-      "nome": "Cake Pop",
-      "descricaoCurta": "Bolinho no palito coberto com chocolate",
-      "descricao": "Bolinhos de bolo no palito, cobertos com chocolate branco ou ao leite. Uma opção encantadora e deliciosa para festas de qualquer tema.",
-      "precoLabel": "R$ 7,00",
-      "preco": 7,
-      "precoPor": "unidade",
-      "precoMinimo": false,
-      "sabores": ["Chocolate ao Leite", "Chocolate Branco"],
-      "saboresTitulo": "Cobertura",
       "imagem": null,
       "disponivel": true,
       "destaque": false
