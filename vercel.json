@@ -1,0 +1,24 @@
+{
+  "redirects": [
+    { "source": "/cardapio-classico.html", "destination": "/#classicos", "permanent": true },
+    { "source": "/cardapio-docinhos-classicos.html", "destination": "/#docinhos", "permanent": true },
+    { "source": "/cardapio-bolos.html", "destination": "/#bolos", "permanent": true },
+    { "source": "/cardapio-sem-a%C3%A7ucar.html", "destination": "/#zero-acucar", "permanent": true },
+    { "source": "/cardapio-sem-açucar.html", "destination": "/#zero-acucar", "permanent": true },
+    { "source": "/cardapio-kit-festa.html", "destination": "/#kit-festa", "permanent": true },
+    { "source": "/cardapio-de-natal.html", "destination": "/#natal", "permanent": true },
+    {
+      "source": "/produto.html",
+      "has": [{ "type": "query", "key": "id", "value": "cake-pop" }],
+      "destination": "/#p/popcake",
+      "permanent": true
+    },
+    {
+      "source": "/produto.html",
+      "has": [{ "type": "query", "key": "id", "value": "(?<produto>[a-z0-9-]+)" }],
+      "destination": "/#p/:produto",
+      "permanent": true
+    },
+    { "source": "/produto.html", "destination": "/", "permanent": true }
+  ]
+}
