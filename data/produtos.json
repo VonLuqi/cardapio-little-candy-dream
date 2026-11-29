@@ -13,7 +13,11 @@
       "cor": "#8b0000",
       "corSecundaria": "#c9a227",
       "icone": "fas fa-star",
-      "pagina": "cardapio-classico.html"
+      "pagina": "cardapio-classico.html",
+      "ancora": "classicos",
+      "aba": "Clássicos",
+      "titulo": "Clássicos",
+      "cardDestaque": "morango-do-amor"
     },
     {
       "id": "docinhos",
@@ -22,7 +26,10 @@
       "cor": "#c9a227",
       "corSecundaria": "#8c7b50",
       "icone": "fas fa-cookie-bite",
-      "pagina": "cardapio-docinhos-classicos.html"
+      "pagina": "cardapio-docinhos-classicos.html",
+      "ancora": "docinhos",
+      "aba": "Docinhos",
+      "titulo": "Docinhos Clássicos"
     },
     {
       "id": "bolos",
@@ -31,7 +38,10 @@
       "cor": "#5d4037",
       "corSecundaria": "#8d6e63",
       "icone": "fas fa-cake-candles",
-      "pagina": "cardapio-bolos.html"
+      "pagina": "cardapio-bolos.html",
+      "ancora": "bolos",
+      "aba": "Bolos",
+      "titulo": "Bolos Artesanais"
     },
     {
       "id": "zero-acucar",
@@ -40,7 +50,10 @@
       "cor": "#1a472a",
       "corSecundaria": "#a3b18a",
       "icone": "fas fa-leaf",
-      "pagina": "cardapio-sem-açucar.html"
+      "pagina": "cardapio-sem-açucar.html",
+      "ancora": "zero-acucar",
+      "aba": "Zero",
+      "titulo": "Linha Zero Açúcar"
     },
     {
       "id": "kit-festa",
@@ -49,7 +62,29 @@
       "cor": "#c9a227",
       "corSecundaria": "#8c7b50",
       "icone": "fas fa-gift",
-      "pagina": "cardapio-kit-festa.html"
+      "pagina": "cardapio-kit-festa.html",
+      "ancora": "kit-festa",
+      "aba": "Kit Festa",
+      "titulo": "Kit Festa",
+      "texto": "Kits festa totalmente personalizados. Cada item escolhido por você, com muito carinho.",
+      "regra": "Cada kit leva uma unidade de cada item que você escolher."
+    },
+    {
+      "id": "natal",
+      "nome": "Cardápio de Natal",
+      "descricao": "Doces, Tortas e Memórias Festivas",
+      "cor": "#c23a52",
+      "corSecundaria": "#f2d58a",
+      "icone": "fas fa-snowflake",
+      "pagina": "cardapio-de-natal.html",
+      "ancora": "natal",
+      "aba": "Natal 2026",
+      "titulo": "Natal 2026",
+      "temporada": {
+        "visivelDe": "2026-11-01",
+        "abreDe": "2026-12-01",
+        "ate": "2026-12-25"
+      }
     }
   ],
   "produtos": [
@@ -661,6 +696,192 @@
       "preco": 4,
       "precoPor": "unidade",
       "precoMinimo": false,
+      "imagem": null,
+      "disponivel": true,
+      "destaque": false
+    },
+
+    {
+      "id": "natal-pave",
+      "categoria": "natal",
+      "subcategoria": "Pavês e tortas",
+      "ordem": 1,
+      "nome": "Pavê de Natal",
+      "descricaoCurta": "Bolacha Maisena ou Champagne, em vários sabores",
+      "descricao": "Bolacha Maisena ou Champagne, em vários sabores",
+      "precoLabel": "R$ 85,00",
+      "preco": 85,
+      "precoPor": "kg",
+      "precoMinimo": false,
+      "tamanhosTitulo": "Bolacha",
+      "tamanhos": [
+        {
+          "nome": "Com Bolacha Maisena",
+          "fatias": "",
+          "precoLabel": "R$ 85,00"
+        },
+        {
+          "nome": "Com Bolacha Champagne",
+          "fatias": "",
+          "precoLabel": "R$ 110,00"
+        }
+      ],
+      "sabores": [
+        "Chocolate",
+        "Morango",
+        "Limão",
+        "Café (Tiramisu Brasileiro)",
+        "Bombom de Travessa",
+        "Paçoca",
+        "Doce de Leite",
+        "Banoffe",
+        "Pêssego",
+        "Abacaxi",
+        "Especiais"
+      ],
+      "saboresTitulo": "Sabores",
+      "saboresDescricoes": {
+        "Chocolate": "Com creme de brigadeiro cremoso ou mousse aerado de chocolate.",
+        "Morango": "Fruta fresca ou geleia, com mousse de chocolate (branco/preto) ou creme patissière.",
+        "Limão": "Refrescante! O equilíbrio perfeito entre o creme azedinho e doce.",
+        "Café (Tiramisu Brasileiro)": "Para os amantes de café: creme saborizado e biscoitos embebidos no café.",
+        "Bombom de Travessa": "Deliciosas camadas de creme e ganache. Opções: Uva ou Morango.",
+        "Paçoca": "Um delicioso creme de paçoca para os amantes de amendoim.",
+        "Doce de Leite": "Cremoso e doce na medida certa. Opção de combinar com coco.",
+        "Banoffe": "Doce de banana caseiro, creme patissière e finalizado com chantilly ou merengue.",
+        "Pêssego": "Clássico festivo com pêssegos em calda e creme patissière.",
+        "Abacaxi": "Abacaxi em calda caseiro com creme suave ou coco.",
+        "Especiais": "Variações com Ouro Branco, Sonho de Valsa ou Bis."
+      },
+      "saborUnico": true,
+      "nota": "por kg · escolha o sabor",
+      "imagem": null,
+      "disponivel": true,
+      "destaque": false
+    },
+
+    {
+      "id": "natal-tortas",
+      "categoria": "natal",
+      "subcategoria": "Pavês e tortas",
+      "ordem": 2,
+      "nome": "Tortas Amanteigadas",
+      "descricaoCurta": "Alemã, Holandesa, Limão, 2 Amores e Pêssego",
+      "descricao": "Alemã, Holandesa, Limão, 2 Amores e Pêssego",
+      "precoLabel": "R$ 85,00",
+      "preco": 85,
+      "precoPor": "unidade",
+      "precoMinimo": false,
+      "tamanhos": [
+        {
+          "nome": "P",
+          "fatias": "",
+          "precoLabel": "R$ 85,00"
+        },
+        {
+          "nome": "M",
+          "fatias": "",
+          "precoLabel": "R$ 100,00"
+        },
+        {
+          "nome": "G",
+          "fatias": "",
+          "precoLabel": "R$ 130,00"
+        }
+      ],
+      "sabores": [
+        "Torta Alemã",
+        "Torta Holandesa",
+        "Torta de Limão",
+        "2 Amores",
+        "Torta de Pêssego"
+      ],
+      "saboresTitulo": "Sabores",
+      "saborUnico": true,
+      "obs": "Variações com bombom, frutas frescas, castanhas ou geleias têm um acréscimo no valor mínimo de R$ 15,00 (dependendo do tamanho da torta e do item acrescido).",
+      "imagem": null,
+      "disponivel": true,
+      "destaque": false
+    },
+
+    {
+      "id": "natal-bolo-porcelana",
+      "categoria": "natal",
+      "subcategoria": "Especiais de Natal",
+      "ordem": 3,
+      "nome": "Bolo de Porcelana",
+      "descricaoCurta": "Especial de Natal",
+      "descricao": "Especial de Natal",
+      "precoLabel": "R$ 40,00",
+      "preco": 40,
+      "precoPor": "unidade",
+      "precoMinimo": false,
+      "nota": "tamanho grande",
+      "imagem": null,
+      "disponivel": true,
+      "destaque": false
+    },
+
+    {
+      "id": "natal-rabanada",
+      "categoria": "natal",
+      "subcategoria": "Especiais de Natal",
+      "ordem": 4,
+      "nome": "Rabanada",
+      "descricaoCurta": "Tradicional natalina",
+      "descricao": "Tradicional natalina",
+      "precoLabel": "R$ 3,50",
+      "preco": 3.5,
+      "precoPor": "unidade",
+      "precoMinimo": false,
+      "imagem": null,
+      "disponivel": true,
+      "destaque": false
+    },
+
+    {
+      "id": "natal-biscoitos",
+      "categoria": "natal",
+      "subcategoria": "Especiais de Natal",
+      "ordem": 5,
+      "nome": "Biscoitos Decorados",
+      "descricaoCurta": "Biscoitos amanteigados",
+      "descricao": "Biscoitos amanteigados",
+      "precoLabel": "R$ 80,00",
+      "preco": 80,
+      "precoPor": "kg",
+      "precoMinimo": false,
+      "imagem": null,
+      "disponivel": true,
+      "destaque": false
+    },
+
+    {
+      "id": "natal-gingerbread",
+      "categoria": "natal",
+      "subcategoria": "Especiais de Natal",
+      "ordem": 6,
+      "nome": "Gingerbread",
+      "descricaoCurta": "Simples ou decorado com glacê real",
+      "descricao": "Simples ou decorado com glacê real",
+      "precoLabel": "R$ 90,00",
+      "preco": 90,
+      "precoPor": "kg",
+      "precoMinimo": false,
+      "tamanhosTitulo": "Versão",
+      "tamanhos": [
+        {
+          "nome": "Gingerbread Simples",
+          "fatias": "",
+          "precoLabel": "R$ 90,00"
+        },
+        {
+          "nome": "Gingerbread Decorado",
+          "fatias": "Com Glacê Real",
+          "precoLabel": "R$ 100,00"
+        }
+      ],
+      "nota": "por kg · simples ou decorado",
       "imagem": null,
       "disponivel": true,
       "destaque": false
