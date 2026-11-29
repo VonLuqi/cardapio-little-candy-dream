@@ -377,7 +377,13 @@ function iniciar(dados) {
     // "back" from a text block: the place kept in the entry
     const lugar = history.state?.lugar;
     if (lugar) {
-      mostrar(abas.find((c) => c.ancora === lugar.ancora));
+      const aba = abas.find((c) => c.ancora === lugar.ancora);
+      // the season of that place may have ended before a reload: show the first tab instead
+      if (!aba) {
+        irPara(abas[0]);
+        return;
+      }
+      mostrar(aba);
       window.scrollTo(0, lugar.y);
       return;
     }
