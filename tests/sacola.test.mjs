@@ -1,33 +1,8 @@
 // Bag item shape and storage, checked against the real script/carrinho.js of the old pages.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import vm from 'node:vm';
-import { adicionarNaSacola, CHAVE, montarItem, VERSAO } from '../script/sacola.mjs';
-import { escolhaInicial } from '../script/vitrine-regras.mjs';
-
-const ler = (caminho) => readFileSync(new URL(caminho, import.meta.url), 'utf8');
-const dados = JSON.parse(ler('../data/produtos.json'));
-const produto = (id) => dados.produtos.find((p) => p.id === id);
-const item = (id, mudancas = {}) => montarItem(produto(id), { ...escolhaInicial(produto(id)), ...mudancas });
-const carrinhoJs = ler('../script/carrinho.js');
-
-/** Runs the old cart over a saved text and returns what it would show and send. */
-function carrinhoAntigo(salvo) {
-  const guardado = new Map([[CHAVE, salvo]]);
-  const contexto = {
-    window: {},
-    document: { addEventListener() {}, dispatchEvent() {}, getElementById: () => null },
-    CustomEvent: class {},
-    localStorage: { getItem: (k) => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, v) },
-  };
-  const exposto = carrinhoJs.replace('/* ── Init ── */', 'window.teste = { Store, gerarMensagem };');
-  assert.notEqual(exposto, carrinhoJs);
-  vm.runInNewContext(exposto, contexto);
-  const { Store, gerarMensagem } = contexto.window.teste;
-  Store.carregar();
-  return { itens: Store.getItens(), total: Store.getTotal(), mensagem: gerarMensagem('') };
-}
+import { adicionarNaSacola, CHAVE, VERSAO } from '../script/sacola.mjs';
+import { carrinhoAntigo, carrinhoJs, item } from './ajuda.mjs';
 
 test('same storage key and version as carrinho.js', () => {
   assert.match(carrinhoJs, new RegExp(`STORAGE_KEY = '${CHAVE}'`));
@@ -80,7 +55,7 @@ test('adding keeps the saved items and order data; equal items add up, flavored 
   salvo = adicionarNaSacola(salvo, item('cone-trufado', { sabores: ['Ninho'] }), 'c');
   const { versao, itens, dados: guardados } = JSON.parse(salvo);
   assert.equal(versao, 2);
-  assert.deepEqual(guardados, dadosDoPedido);
+  assert.deepEqual(guardados, { ...dadosDoPedido, obs: '' });
   assert.deepEqual(itens.map((i) => [i.id, i.quantidade, i.variante]),
     [['surpresa-de-uva', 3, ''], ['cone-trufado', 1, '__dist_b'], ['cone-trufado', 1, '__dist_c']]);
   assert.equal(itens[1].tamanho, '');
@@ -92,7 +67,7 @@ test('oldest format (plain array), empty and broken storage', () => {
   for (const salvo of [null, '', 'não é json', '{}', '42']) {
     const novo = JSON.parse(adicionarNaSacola(salvo, item('surpresa-de-uva'), 'a'));
     assert.equal(novo.itens.length, 1, String(salvo));
-    assert.deepEqual(novo.dados, { nome: '', data: '', entrega: '' });
+    assert.deepEqual(novo.dados, { nome: '', data: '', entrega: '', obs: '' });
   }
 });
 
