@@ -6,8 +6,8 @@ import { existsSync, readFileSync } from 'node:fs';
 const raiz = new URL('../', import.meta.url);
 const ler = (caminho) => readFileSync(new URL(caminho, raiz), 'utf8');
 const html = ler('index.html');
-const css = ler('css/tokens.css') + ler('css/vitrine.css');
-const scripts = ler('script/vitrine.mjs') + ler('script/vitrine-regras.mjs');
+const css = ler('css/tokens.css') + ler('css/vitrine.css') + ler('css/painel.css');
+const scripts = ['vitrine', 'vitrine-regras', 'vitrine-dom', 'vitrine-painel', 'sacola'].map((n) => ler(`script/${n}.mjs`)).join('');
 
 test('index.html loads no CDN and no external asset', () => {
   assert.doesNotMatch(html, /cdnjs|googleapis|tailwindcss|gstatic|jsdelivr|unpkg|font-?awesome/i);
@@ -15,13 +15,14 @@ test('index.html loads no CDN and no external asset', () => {
   assert.ok(assets.length >= 6);
   for (const url of assets) {
     assert.doesNotMatch(url, /^(?:https?:)?\/\//, url);
-    assert.ok(existsSync(new URL(url, raiz)), `missing ${url}`);
+    assert.ok(existsSync(new URL(url.split('#')[0], raiz)), `missing ${url}`);
   }
 });
 
 test('the only external links are the shop contacts', () => {
   for (const [url] of html.matchAll(/https?:\/\/[^"\s]+/g)) assert.match(url, /^https:\/\/wa\.me\/5534984043941/);
-  assert.doesNotMatch(css + scripts, /https?:\/\//);
+  // the only URL in the scripts is the SVG namespace
+  assert.doesNotMatch(css + scripts.replace('http://www.w3.org/2000/svg', ''), /https?:\/\//);
 });
 
 test('CSS points only to local files that exist', () => {
@@ -44,6 +45,22 @@ test('icon sprite has the 12 own icons', () => {
   const ids = [...ler('assets/icons.svg').matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids, ['busca', 'sacola', 'mais', 'menos', 'fechar', 'check', 'seta', 'conversa', 'retirada', 'entrega',
     'data', 'alergeno']);
+});
+
+test('every icon used by the page exists in the sprite', () => {
+  const sprite = ler('assets/icons.svg');
+  const usados = [...html.matchAll(/icons\.svg#([\w-]+)/g), ...scripts.matchAll(/icone\('([\w-]+)'/g), ...scripts.matchAll(/'(mais|menos)'/g)]
+    .map((m) => m[1]);
+  assert.ok(usados.length >= 6);
+  for (const nome of usados) assert.ok(sprite.includes(`<symbol id="${nome}"`), nome);
+});
+
+test('panel is a labelled native dialog; search is a labelled search landmark', () => {
+  assert.match(html, /<dialog class="painel" aria-labelledby="painel-titulo">/);
+  assert.match(html, /<h2 id="painel-titulo">/);
+  assert.match(html, /<form class="busca" role="search"/);
+  assert.match(html, /<input type="search"[^>]*aria-label="[^"]+"/);
+  assert.match(html, /<p class="aviso-sacola" role="status">/);
 });
 
 test('page keeps PT-BR and the tests stay out of the deploy', () => {
@@ -69,7 +86,9 @@ const TEXTO = [
   ['cacau', 'creme'], ['cacau', 'papel'], ['cacau', 'tinta-suave'],
   ['cacau-2', 'creme'], ['cacau-2', 'papel'], ['cacau-2', 'tinta-suave'],
   ['caramelo', 'papel'], ['vinho', 'creme'], ['morango', 'papel'],
-  ['papel', 'vinho'], ['papel', 'morango'],
+  ['papel', 'vinho'], ['papel', 'morango'], ['papel', 'vinho-2'],
+  // panel, chips, notices and search (F2b)
+  ['vinho', 'papel'], ['vinho', 'tinta-suave'], ['pistache', 'tinta-suave'], ['creme', 'cacau'],
   ['creme-noite', 'noite'], ['creme-noite', 'noite-2'], ['estrela', 'noite'], ['estrela', 'noite-2'],
 ];
 
@@ -80,7 +99,10 @@ test('text pairs reach 4.5:1', () => {
 });
 
 test('focus ring and seasonal outline reach 3:1', () => {
-  for (const [cor, fundo] of [['cacau', 'creme'], ['cacau', 'papel'], ['morango', 'papel'], ['morango', 'creme']]) {
+  for (const [cor, fundo] of [
+    ['cacau', 'creme'], ['cacau', 'papel'], ['morango', 'papel'], ['morango', 'creme'],
+    ['contorno', 'papel'], ['contorno', 'creme'], ['vinho', 'creme'], ['pistache', 'tinta-suave'],
+  ]) {
     assert.ok(contraste(cor, fundo) >= 3, `${cor}/${fundo}`);
   }
 });
