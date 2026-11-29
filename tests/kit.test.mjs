@@ -5,7 +5,7 @@ import {
   escolhaDoKit, kitDo, MINIMO_DE_KITS, montarItemDoKit, opcoesDoItem, orcarKit, pendenciaDoKit, precoDoKit,
 } from '../script/kit.mjs';
 import { adicionarNaSacola, lerSacola, reprecificar } from '../script/sacola.mjs';
-import { carrinhoAntigo, dados, ler, produto } from './ajuda.mjs';
+import { dados, produto } from './ajuda.mjs';
 
 const kit = kitDo(dados);
 const escolha = (mudancas) => ({ ...escolhaDoKit(), ...mudancas });
@@ -50,22 +50,17 @@ test('sandwich or savory snack: one of the two must be chosen', () => {
   assert.deepEqual([pendenciaDoKit(kit, sem), montarItemDoKit(kit, sem).saboresSelecionados], ['', ['Mini Cupcake']]);
 });
 
-test('saved item: unit "kit", menu order, same shape as the old builder', () => {
-  const item = montarItemDoKit(kit, exemplo);
-  assert.deepEqual(item, {
+test('saved item: unit "kit", items in menu order', () => {
+  assert.deepEqual(montarItemDoKit(kit, exemplo), {
     id: 'kit-festa', variante: '', nome: 'Kit Festa', preco: 16, precoLabel: 'R$ 16,00 / kit', unidade: 'kit', pedidoMinimo: 1,
     quantidade: 10, saboresSelecionados: ['Mini Cupcake', 'Salgadinho', 'Suco de Caixinha'],
   });
-  const antigo = ler('../script/menu-renderer.js');
-  for (const campo of Object.keys(item)) assert.match(antigo, new RegExp(`\\n\\s+${campo}[:,]`), campo);
 });
 
-test('two kits stay as two lines; the old cart reads them', () => {
+test('two equal kits stay as two lines', () => {
   let salvo = adicionarNaSacola(null, montarItemDoKit(kit, exemplo), 'a');
   salvo = adicionarNaSacola(salvo, montarItemDoKit(kit, exemplo), 'b');
-  const { itens, total, mensagem } = carrinhoAntigo(salvo);
-  assert.deepEqual([itens.length, total], [2, 320]);
-  assert.match(mensagem.replace(/\s/g, ' '), /• Kit Festa \[kit\] — 10x — R\$ 160,00\s+_Itens: Mini Cupcake, Salgadinho, Suco de Caixinha_/);
+  assert.deepEqual(lerSacola(salvo).itens.map((i) => i.quantidade), [10, 10]);
 });
 
 test('a saved kit is repriced by item names, including kits made on the old page', () => {

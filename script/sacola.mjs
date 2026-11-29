@@ -1,6 +1,6 @@
 /**
- * Bag items and storage, compatible with script/carrinho.js (key, version and item shape), so a bag
- * saved by the old pages stays valid and the old pages read what is saved here.
+ * Bag items and storage. Key, version and item shape are the ones of the old site's cart, so a bag
+ * saved there stays valid.
  * A bag is `{ itens, dados }`; only guardarNaSacola touches the browser.
  */
 import { distribuiPorSabor, formatarBRL, orcar, valorDoRotulo } from './vitrine-regras.mjs';
@@ -24,7 +24,7 @@ function rotuloDoPreco(produto, tamanho, { quantidade, total, aPartirDe, centoAp
   return aPartirDe && !rotulo.startsWith('a partir de') ? `a partir de ${rotulo}` : rotulo;
 }
 
-/** Item as carrinho.js expects it. `preco * quantidade` is always the line total. */
+/** Bag item in the saved shape. `preco * quantidade` is always the line total. */
 export function montarItem(produto, escolha) {
   const orcamento = orcar(produto, escolha);
   const { quantidade, total } = orcamento;
@@ -60,7 +60,7 @@ export function montarItem(produto, escolha) {
 
 // ---------- reading ----------
 
-/** Same acceptance rules as carrinho.js; null when the saved item cannot be used. */
+/** null when the saved item cannot be used; fills what old saved items may lack. */
 function migrarItem(i) {
   if (!i || typeof i.id !== 'string' || !i.id) return null;
   if (typeof i.nome !== 'string' || !i.nome) return null;
@@ -79,7 +79,7 @@ function migrarItem(i) {
   };
 }
 
-/** Optional order data. `obs` is new here: the old pages ignore it. */
+/** Optional order data. */
 function migrarDados(dados) {
   const texto = (v) => (typeof v === 'string' ? v : '');
   return {
@@ -116,7 +116,7 @@ export const chaveDoItem = (i) => `${i.id}::${i.variante || ''}::${i.unidade || 
 export const tamanhoDoItem = (i) => (i.variante?.startsWith('__dist_') ? i.tamanho || '' : i.variante || '');
 
 /**
- * New storage text after adding `item` to the saved text (or null). Same rules as carrinho.js:
+ * New storage text after adding `item` to the saved text (or null):
  * items with flavors are always separate lines; equal items add up. Saved items and order data are kept.
  */
 export function adicionarNaSacola(salvo, item, uid) {
@@ -182,7 +182,7 @@ const orcarUnidades = (produto, tamanho, quantidade) => orcar(produto, { tamanho
 export function reprecificar(itens, produtos) {
   const porId = new Map(produtos.map((p) => [p.id, p]));
   const centos = [];
-  // old pages could save sweets counted in hundreds
+  // the old site could save sweets counted in hundreds
   const lista = itens.map((i) => (porId.get(i.id)?.precoUnidade && i.unidade === 'cento'
     ? { ...i, quantidade: i.quantidade * 100, unidade: 'unidade', pedidoMinimo: porId.get(i.id).pedidoMinimo || 1 }
     : i));

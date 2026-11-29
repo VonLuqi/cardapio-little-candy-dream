@@ -1,6 +1,6 @@
 /**
  * Pure rules of the order: what the bag shows, what blocks sending, and the WhatsApp message
- * (same layout as gerarMensagem in script/carrinho.js, plus the estimate and add-on notices).
+ * (layout of the old site's message, plus the estimate and add-on notices).
  */
 import { reprecificar, tamanhoDoItem } from './sacola.mjs';
 import { formatarBRL, situacaoTemporada } from './vitrine-regras.mjs';

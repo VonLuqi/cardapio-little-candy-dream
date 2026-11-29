@@ -6,7 +6,7 @@ import {
   bloqueioDaTemporada, descricaoDaLinha, enderecoDoWhatsApp, mensagemDoPedido, resumoDoPedido, WHATSAPP_NUMERO,
 } from '../script/pedido.mjs';
 import { escolhaDoKit, kitDo, montarItemDoKit } from '../script/kit.mjs';
-import { carrinhoJs, dados, item, produto } from './ajuda.mjs';
+import { dados, item, produto } from './ajuda.mjs';
 
 const HOJE = '2026-12-05';
 const sacola = (itens, dadosDoPedido = {}) => {
@@ -19,8 +19,8 @@ const brigadeiro = item('docinhos-tradicionais', { distribuicao: { Brigadeiro: 6
 const pave = item('natal-pave', { tamanho: 1, quantidade: 2, sabores: ['Limão'] });
 const torta = item('natal-tortas', { tamanho: 1, sabores: ['2 Amores'] });
 
-test('same WhatsApp number as the old pages', () => {
-  assert.match(carrinhoJs, new RegExp(`WHATSAPP_NUMERO = '${WHATSAPP_NUMERO}'`));
+test('same WhatsApp number as the data', () => {
+  assert.ok(dados.meta.whatsapp.startsWith(`https://wa.me/${WHATSAPP_NUMERO}?`));
   assert.equal(enderecoDoWhatsApp('Olá & até!'), `https://wa.me/5534984043941?text=Ol%C3%A1%20%26%20at%C3%A9!`);
 });
 

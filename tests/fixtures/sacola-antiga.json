@@ -1,0 +1,78 @@
+{
+  "versao": 2,
+  "itens": [
+    {
+      "id": "docinhos-tradicionais",
+      "nome": "Docinhos Tradicionais",
+      "variante": "__dist_mx1blwp0afnf",
+      "preco": 1.9,
+      "precoLabel": "R$ 1,90",
+      "unidade": "unidade",
+      "pedidoMinimo": 20,
+      "quantidade": 60,
+      "distribuicao": {
+        "Brigadeiro": 40,
+        "Beijinho": 20
+      },
+      "tamanho": ""
+    },
+    {
+      "id": "docinhos-base-ninho",
+      "nome": "Docinhos Base de Ninho",
+      "variante": "__dist_mx1blwp03d83",
+      "preco": 180,
+      "precoLabel": "R$ 180,00",
+      "unidade": "cento",
+      "pedidoMinimo": 1,
+      "quantidade": 1,
+      "distribuicao": {
+        "Ninho": 100
+      },
+      "tamanho": ""
+    },
+    {
+      "id": "popcake",
+      "nome": "Popcake (Cake Pop)",
+      "variante": "__dist_mx1blwp0khv5",
+      "preco": 7,
+      "precoLabel": "R$ 7,00",
+      "unidade": "unidade",
+      "pedidoMinimo": 1,
+      "quantidade": 3,
+      "saboresSelecionados": [
+        "Chocolate Branco"
+      ],
+      "tamanho": "Tamanho M"
+    },
+    {
+      "id": "morango-do-amor",
+      "nome": "Morango do Amor",
+      "variante": "",
+      "preco": 10,
+      "precoLabel": "R$ 10,00",
+      "unidade": "unidade",
+      "pedidoMinimo": 5,
+      "quantidade": 10
+    },
+    {
+      "id": "kit-festa",
+      "variante": "__dist_mx1blwp0cffm",
+      "nome": "Kit Festa",
+      "preco": 13,
+      "precoLabel": "R$ 13,00 / kit",
+      "unidade": "kit",
+      "pedidoMinimo": 1,
+      "quantidade": 3,
+      "saboresSelecionados": [
+        "Mini Cupcake",
+        "Salada de Frutas"
+      ],
+      "tamanho": ""
+    }
+  ],
+  "dados": {
+    "nome": "Ana",
+    "data": "2999-12-20",
+    "entrega": "Entrega"
+  }
+}

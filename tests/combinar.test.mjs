@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  adicionarNaSacola, chaveDoItem, lerSacola, mudarQuantidade, mudarSabor, remover, reprecificar, textoDaSacola,
+  adicionarNaSacola, chaveDoItem, lerSacola, mudarQuantidade, mudarSabor, remover, reprecificar,
 } from '../script/sacola.mjs';
-import { carrinhoAntigo, dados, item, produto } from './ajuda.mjs';
+import { dados, item, produto } from './ajuda.mjs';
 
 const guardar = (...itens) => itens.reduce((salvo, i, n) => adicionarNaSacola(salvo, i, `u${n}`), null);
 const precos = (itens) => reprecificar(itens, dados.produtos);
@@ -93,18 +93,4 @@ test('a line saved by the old pages in hundreds becomes units and joins the cent
 test('order data: four fields, junk dropped', () => {
   const salvo = JSON.stringify({ versao: 2, itens: [{}, null], dados: { nome: 'Ana', data: 'amanhã', entrega: 'Moto', obs: 5 } });
   assert.deepEqual(lerSacola(salvo), { itens: [], dados: { nome: 'Ana', data: '', entrega: '', obs: '' } });
-});
-
-test('the old cart reads a bag saved by the new one: same items, total and data', () => {
-  const salvo = guardar(brigadeiro(60), brigadeiro(60), item('natal-tortas', { sabores: ['2 Amores'] }));
-  const sacola = lerSacola(salvo);
-  const novo = textoDaSacola({
-    itens: precos(sacola.itens).itens,
-    dados: { nome: 'Ana', data: '2999-12-20', entrega: 'Entrega', obs: 'sem amendoim' },
-  });
-  const antigo = carrinhoAntigo(novo);
-  assert.equal(antigo.itens.length, 3);
-  assert.equal(antigo.total.toFixed(2), '303.00'); // 218 + 85
-  assert.deepEqual({ ...antigo.dados }, { nome: 'Ana', data: '2999-12-20', entrega: 'Entrega' });
-  assert.match(antigo.mensagem.replace(/\s/g, ' '), /• Docinhos Tradicionais — 60x — R\$ 109,00/);
 });

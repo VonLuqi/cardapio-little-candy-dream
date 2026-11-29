@@ -1,13 +1,8 @@
-// Bag item shape and storage, checked against the real script/carrinho.js of the old pages.
+// Bag item shape and storage (saved bags of the old site: antiga.test.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { adicionarNaSacola, CHAVE, VERSAO } from '../script/sacola.mjs';
-import { carrinhoAntigo, carrinhoJs, item } from './ajuda.mjs';
-
-test('same storage key and version as carrinho.js', () => {
-  assert.match(carrinhoJs, new RegExp(`STORAGE_KEY = '${CHAVE}'`));
-  assert.match(carrinhoJs, new RegExp(`STORAGE_VERSION = ${VERSAO};`));
-});
+import { adicionarNaSacola } from '../script/sacola.mjs';
+import { item } from './ajuda.mjs';
 
 test('sweets by flavor: units, exact total, distribution', () => {
   const novo = item('docinhos-tradicionais', { distribuicao: { Beijinho: 60, Brigadeiro: 60 } });
@@ -69,21 +64,4 @@ test('oldest format (plain array), empty and broken storage', () => {
     assert.equal(novo.itens.length, 1, String(salvo));
     assert.deepEqual(novo.dados, { nome: '', data: '', entrega: '', obs: '' });
   }
-});
-
-test('the old cart accepts what the panel saves: items, total and WhatsApp message', () => {
-  let salvo = null;
-  const novos = [
-    item('docinhos-tradicionais', { distribuicao: { Brigadeiro: 60, Beijinho: 60 } }),
-    item('natal-pave', { tamanho: 1, quantidade: 2, sabores: ['Limão'] }),
-    item('morango-do-amor'),
-  ];
-  novos.forEach((n, i) => { salvo = adicionarNaSacola(salvo, n, `u${i}`); });
-  const { itens, total, mensagem } = carrinhoAntigo(salvo);
-  assert.equal(itens.length, 3);
-  assert.equal(total.toFixed(2), '488.00'); // 218 + 220 + 50
-  const texto = mensagem.replace(/\s/g, ' ');
-  assert.match(texto, /• Docinhos Tradicionais — 120x — R\$ 218,00\s+_Brigadeiro: 60 · Beijinho: 60_/);
-  assert.match(texto, /• Pavê de Natal \(Com Bolacha Champagne\) \[kg\] — 2x — R\$ 220,00\s+_Limão_/);
-  assert.match(texto, /\*Total: R\$ 488,00\*/);
 });

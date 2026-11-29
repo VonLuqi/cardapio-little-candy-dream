@@ -1,7 +1,7 @@
 // New page: everything served by the site itself, own icons, readable colors.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 const raiz = new URL('../', import.meta.url);
 const ler = (caminho) => readFileSync(new URL(caminho, raiz), 'utf8');
@@ -11,23 +11,36 @@ const scripts = [
   'vitrine', 'vitrine-regras', 'vitrine-dom', 'vitrine-painel', 'sacola', 'sacola-painel', 'pedido', 'kit', 'kit-painel',
 ].map((n) => ler(`script/${n}.mjs`)).join('');
 
-test('index.html loads no CDN and no external asset', () => {
-  assert.doesNotMatch(html, /cdnjs|googleapis|tailwindcss|gstatic|jsdelivr|unpkg|font-?awesome/i);
+/** Every file the site serves (the license texts quote addresses but load nothing). */
+const publicados = [
+  'index.html', 'vercel.json', 'data/produtos.json', 'assets/icons.svg', 'assets/images/logo/LogoIMG.svg',
+  ...['css', 'script'].flatMap((pasta) => readdirSync(new URL(`${pasta}/`, raiz)).map((n) => `${pasta}/${n}`)),
+];
+// the only addresses allowed: the shop contacts and the XML namespace of SVG
+const PERMITIDOS = /^(https:\/\/(wa\.me\/5534984043941|www\.instagram\.com\/nessaconfeitariaartistica\/)|http:\/\/www\.w3\.org\/2000\/svg)/;
+
+test('no shipped file points to a CDN or any other outside address', () => {
+  assert.ok(publicados.length >= 17);
+  for (const arquivo of publicados) {
+    // the one address built in a script uses the shop number constant
+    const conteudo = ler(arquivo).replaceAll('https://wa.me/${WHATSAPP_NUMERO}', '');
+    for (const [url] of conteudo.matchAll(/(?:https?:)?\/\/[\w-]+(?:\.[\w-]+)+[^"'\s)]*/g)) assert.match(url, PERMITIDOS, `${arquivo}: ${url}`);
+  }
+});
+
+test('only the new page and its files are left', () => {
+  assert.deepEqual(readdirSync(raiz).filter((n) => n.endsWith('.html')), ['index.html']);
+  assert.deepEqual(readdirSync(new URL('css/', raiz)).sort(), ['info.css', 'painel.css', 'sacola.css', 'tokens.css', 'vitrine.css']);
+  assert.deepEqual(readdirSync(new URL('script/', raiz)).filter((n) => !n.endsWith('.mjs')), []);
+});
+
+test('index.html loads only files of the site', () => {
   const assets = [...html.matchAll(/<(?:link|script|img|source|use)\b[^>]*?(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
   assert.ok(assets.length >= 6);
   for (const url of assets) {
     assert.doesNotMatch(url, /^(?:https?:)?\/\//, url);
     assert.ok(existsSync(new URL(url.split('#')[0], raiz)), `missing ${url}`);
   }
-});
-
-test('the only external links are the shop contacts', () => {
-  for (const [url] of html.matchAll(/https?:\/\/[^"\s]+/g)) {
-    assert.match(url, /^https:\/\/(wa\.me\/5534984043941|www\.instagram\.com\/nessaconfeitariaartistica\/$)/);
-  }
-  // the only URLs in the scripts are the SVG namespace and the shop WhatsApp
-  const livre = scripts.replace('http://www.w3.org/2000/svg', '').replace('https://wa.me/${WHATSAPP_NUMERO}', '');
-  assert.doesNotMatch(css + livre, /https?:\/\//);
 });
 
 test('CSS points only to local files that exist', () => {
@@ -77,9 +90,9 @@ test('panel is a labelled native dialog; search is a labelled search landmark', 
   assert.equal(html.match(/<input type="radio" name="entrega"/g).length, 2);
 });
 
-test('page keeps PT-BR and the tests stay out of the deploy', () => {
+test('page keeps PT-BR; tests and local analysis folders stay out of the deploy', () => {
   assert.match(html, /<html lang="pt-BR">/);
-  assert.match(ler('.vercelignore'), /^tests\/$/m);
+  for (const pasta of ['tests', 'graphify-out', '\\.code-review-graph']) assert.match(ler('.vercelignore'), new RegExp(`^${pasta}/$`, 'm'));
 });
 
 // ---------- contrast of the text pairs the page uses (WCAG 2.x) ----------

@@ -1,6 +1,6 @@
 /**
  * Pure rules of the custom Kit Festa: the customer marks items (one unit of each per kit) and sets
- * the number of kits. Same item shape as the old builder in script/menu-renderer.js.
+ * the number of kits. Same saved item shape as the old site's builder.
  */
 import { formatarBRL, produtosDa } from './vitrine-regras.mjs';
 

@@ -106,7 +106,7 @@ export function criarSacola({ dados, hoje, aoFechar }) {
     }
   }
 
-  /** Saved bag priced for today; the new prices are written back so the old pages agree. */
+  /** Saved bag priced for today; the new prices are written back. */
   function carregar() {
     let salvo = null;
     try {
