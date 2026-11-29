@@ -1,6 +1,7 @@
 // vercel.json: nothing but redirects, one for every address of the old site.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { painelDoEndereco } from '../script/vitrine-regras.mjs';
 import { dados, ler } from './ajuda.mjs';
 
 const config = JSON.parse(ler('../vercel.json'));
@@ -42,14 +43,23 @@ test('every old menu page goes to its tab', () => {
     '/cardapio-de-natal.html': '/#natal',
   };
   for (const [pagina, esperado] of Object.entries(paginas)) assert.equal(destino(pagina), esperado, pagina);
-  // each category of the data names its old page and its tab
-  for (const c of dados.categorias) assert.equal(destino(`/${c.pagina}`), `/#${c.ancora}`, c.id);
+  // one old page per category of the data, each pointing at its tab
+  assert.deepEqual(Object.values(paginas).sort(), dados.categorias.map((c) => `/#${c.ancora}`).sort());
 });
 
-test('both spellings of the page with "ç" are listed: encoded and raw', () => {
+test('every spelling of the page with "ç" is listed: encoded (both cases) and raw', () => {
   const fontes = config.redirects.map((r) => r.source);
-  assert.ok(fontes.includes('/cardapio-sem-a%C3%A7ucar.html'));
-  assert.ok(fontes.includes('/cardapio-sem-açucar.html'));
+  for (const nome of ['a%C3%A7ucar', 'a%c3%a7ucar', 'açucar']) assert.ok(fontes.includes(`/cardapio-sem-${nome}.html`), nome);
+});
+
+test('old kit item links reach the kit builder with that item marked', () => {
+  const kit = dados.produtos.filter((p) => p.categoria === 'kit-festa');
+  assert.equal(kit.length, 4);
+  for (const { id } of kit) {
+    const para = destino(`/produto.html?id=${id}`);
+    assert.equal(para, `/#p/${id}`);
+    assert.deepEqual(painelDoEndereco(para.slice(1), dados.produtos), { id: 'kit-festa', tocado: id });
+  }
 });
 
 test('old product links open the same product in the panel', () => {

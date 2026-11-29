@@ -4,6 +4,7 @@
     { "source": "/cardapio-docinhos-classicos.html", "destination": "/#docinhos", "permanent": true },
     { "source": "/cardapio-bolos.html", "destination": "/#bolos", "permanent": true },
     { "source": "/cardapio-sem-a%C3%A7ucar.html", "destination": "/#zero-acucar", "permanent": true },
+    { "source": "/cardapio-sem-a%c3%a7ucar.html", "destination": "/#zero-acucar", "permanent": true },
     { "source": "/cardapio-sem-açucar.html", "destination": "/#zero-acucar", "permanent": true },
     { "source": "/cardapio-kit-festa.html", "destination": "/#kit-festa", "permanent": true },
     { "source": "/cardapio-de-natal.html", "destination": "/#natal", "permanent": true },
