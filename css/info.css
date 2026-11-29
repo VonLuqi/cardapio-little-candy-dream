@@ -222,6 +222,21 @@
     font-size: var(--texto-30);
   }
 
+  .info .antes {
+    padding: var(--espaco-24);
+  }
+
+  .info .antes h2 {
+    font-size: var(--texto-22);
+  }
+
+  .rodape {
+    padding: var(--espaco-32) var(--espaco-48);
+  }
+}
+
+/* two columns only once the text has room beside the bag column */
+@media (min-width: 1280px) {
   /* text on the left, watercolor on the right */
   .info-sobre {
     display: grid;
@@ -233,13 +248,13 @@
 
   .info-sobre > * {
     grid-column: 1;
+    align-self: start;
   }
 
   .info-sobre > .arte {
     grid-column: 2;
     grid-row: 1 / -1;
     aspect-ratio: 600 / 415;
-    align-self: start;
     border-radius: var(--raio-24);
   }
 
@@ -248,17 +263,5 @@
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     align-items: start;
     gap: var(--espaco-32);
-  }
-
-  .info .antes {
-    padding: var(--espaco-24);
-  }
-
-  .info .antes h2 {
-    font-size: var(--texto-22);
-  }
-
-  .rodape {
-    padding: var(--espaco-32) var(--espaco-48);
   }
 }
