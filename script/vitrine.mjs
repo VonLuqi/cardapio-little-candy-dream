@@ -6,7 +6,7 @@
  * small screens; the search filters the visible categories.
  */
 import {
-  abaInicial, abasDoDia, buscar, buscaDeTeste, formatarBRL, gruposPorSubcategoria, hojeISO,
+  abaInicial, abasDoDia, buscar, buscaDeTeste, buscaSemId, formatarBRL, gruposPorSubcategoria, hojeISO,
   normalizar, notaDoCartao, painelDoEndereco, precoDoCartao, produtosDa,
 } from './vitrine-regras.mjs';
 import { criarPainel } from './vitrine-painel.mjs';
@@ -22,6 +22,11 @@ const ceu = document.querySelector('.ceu');
 const formulario = document.querySelector('.busca');
 const campo = formulario.querySelector('input');
 const botaoLimpar = formulario.querySelector('.busca-limpar');
+
+// drop a leftover "?id=" before anything reads or rewrites the address
+const endereco = new URL(location.href);
+endereco.search = buscaSemId(endereco.search);
+history.replaceState(history.state, '', endereco);
 
 /** Kit items are not sold one by one: their cards open the kit builder. */
 const idDoPainel = (produto) => (produto.categoria === ID_KIT ? ID_KIT : produto.id);

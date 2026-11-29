@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  abaInicial, abasDoDia, buscaDeTeste, formatarBRL, gruposPorSubcategoria, hojeISO, notaDoCartao, painelDoEndereco,
-  precoDoCartao, produtosDa, situacaoTemporada, valorDoRotulo,
+  abaInicial, abasDoDia, buscaDeTeste, buscaSemId, formatarBRL, gruposPorSubcategoria, hojeISO, notaDoCartao,
+  painelDoEndereco, precoDoCartao, produtosDa, situacaoTemporada, valorDoRotulo,
 } from '../script/vitrine-regras.mjs';
 
 const dados = JSON.parse(readFileSync(new URL('../data/produtos.json', import.meta.url), 'utf8'));
@@ -49,6 +49,18 @@ test('?hoje= works only on this machine and on Vercel previews', () => {
   }
   const agora = new Date('2026-11-29T15:00:00Z');
   assert.equal(hojeISO(agora, buscaDeTeste('cardapio-little-candy.vercel.app', busca)), '2026-11-29');
+});
+
+test('the "?id=" left by the old product pages is dropped, other parameters stay', () => {
+  const casos = {
+    '?id=x': '',
+    '?id=x&hoje=2026-12-05': '?hoje=2026-12-05',
+    '?utm_source=a%20b&id=x&utm_medium=c+d': '?utm_source=a%20b&utm_medium=c+d',
+    '?hoje=2026-12-05': '?hoje=2026-12-05',
+    '?idade=1': '?idade=1',
+    '': '',
+  };
+  for (const [busca, limpa] of Object.entries(casos)) assert.equal(buscaSemId(busca), limpa, busca);
 });
 
 test('panel addresses: products, the old Popcake link, old kit item links, anything else', () => {

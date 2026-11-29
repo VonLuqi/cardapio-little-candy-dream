@@ -34,6 +34,15 @@ export function buscaDeTeste(host, busca) {
 }
 
 /**
+ * The query without "id", the other parameters exactly as written. The redirect of the old product
+ * pages passes "?id=" along, and the hash already names the panel.
+ */
+export function buscaSemId(busca) {
+  const resto = busca.slice(1).split('&').filter((par) => par && !new URLSearchParams(par).has('id'));
+  return resto.length ? `?${resto.join('&')}` : '';
+}
+
+/**
  * What an address "#p/<id>" asks to open: { id, tocado }, or null for other anchors. "cake-pop" is the
  * old link of the Popcake; the old pages of the kit items open the builder with that item marked.
  */
