@@ -1,0 +1,86 @@
+// New page: everything served by the site itself, own icons, readable colors.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+
+const raiz = new URL('../', import.meta.url);
+const ler = (caminho) => readFileSync(new URL(caminho, raiz), 'utf8');
+const html = ler('index.html');
+const css = ler('css/tokens.css') + ler('css/vitrine.css');
+const scripts = ler('script/vitrine.mjs') + ler('script/vitrine-regras.mjs');
+
+test('index.html loads no CDN and no external asset', () => {
+  assert.doesNotMatch(html, /cdnjs|googleapis|tailwindcss|gstatic|jsdelivr|unpkg|font-?awesome/i);
+  const assets = [...html.matchAll(/<(?:link|script|img|source|use)\b[^>]*?(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(assets.length >= 6);
+  for (const url of assets) {
+    assert.doesNotMatch(url, /^(?:https?:)?\/\//, url);
+    assert.ok(existsSync(new URL(url, raiz)), `missing ${url}`);
+  }
+});
+
+test('the only external links are the shop contacts', () => {
+  for (const [url] of html.matchAll(/https?:\/\/[^"\s]+/g)) assert.match(url, /^https:\/\/wa\.me\/5534984043941/);
+  assert.doesNotMatch(css + scripts, /https?:\/\//);
+});
+
+test('CSS points only to local files that exist', () => {
+  const urls = [...css.matchAll(/url\(\s*['"]?([^'")]+)/g)].map((m) => m[1]);
+  assert.equal(urls.length, 2);
+  for (const url of urls) assert.ok(existsSync(new URL(url, new URL('css/', raiz))), url);
+});
+
+test('self-hosted fonts: woff2, preloaded, swap, with their OFL license', () => {
+  for (const arquivo of ['fraunces-600-latin.woff2', 'figtree-400-700-latin.woff2']) {
+    const bytes = readFileSync(new URL(`assets/fonts/${arquivo}`, raiz));
+    assert.equal(bytes.subarray(0, 4).toString('latin1'), 'wOF2', arquivo);
+    assert.match(html, new RegExp(`rel="preload" href="assets/fonts/${arquivo}" as="font" type="font/woff2" crossorigin`));
+  }
+  assert.equal(css.match(/font-display: swap/g).length, 2);
+  for (const nome of ['Fraunces', 'Figtree']) assert.match(ler(`assets/fonts/OFL-${nome}.txt`), /SIL Open Font License/);
+});
+
+test('icon sprite has the 12 own icons', () => {
+  const ids = [...ler('assets/icons.svg').matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids, ['busca', 'sacola', 'mais', 'menos', 'fechar', 'check', 'seta', 'conversa', 'retirada', 'entrega',
+    'data', 'alergeno']);
+});
+
+test('page keeps PT-BR and the tests stay out of the deploy', () => {
+  assert.match(html, /<html lang="pt-BR">/);
+  assert.match(ler('.vercelignore'), /^tests\/$/m);
+});
+
+// ---------- contrast of the text pairs the page uses (WCAG 2.x) ----------
+const tokens = Object.fromEntries([...ler('css/tokens.css').matchAll(/--([\w-]+):\s*(#[0-9a-f]{6});/gi)].map((m) => [m[1], m[2]]));
+
+function luminancia(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contraste(a, b) {
+  const [claro, escuro] = [luminancia(tokens[a]), luminancia(tokens[b])].sort((x, y) => y - x);
+  return (claro + 0.05) / (escuro + 0.05);
+}
+
+const TEXTO = [
+  ['cacau', 'creme'], ['cacau', 'papel'], ['cacau', 'tinta-suave'],
+  ['cacau-2', 'creme'], ['cacau-2', 'papel'], ['cacau-2', 'tinta-suave'],
+  ['caramelo', 'papel'], ['vinho', 'creme'], ['morango', 'papel'],
+  ['papel', 'vinho'], ['papel', 'morango'],
+  ['creme-noite', 'noite'], ['creme-noite', 'noite-2'], ['estrela', 'noite'], ['estrela', 'noite-2'],
+];
+
+test('19 color tokens', () => assert.equal(Object.keys(tokens).length, 19));
+
+test('text pairs reach 4.5:1', () => {
+  for (const [texto, fundo] of TEXTO) assert.ok(contraste(texto, fundo) >= 4.5, `${texto}/${fundo} ${contraste(texto, fundo).toFixed(2)}`);
+});
+
+test('focus ring and seasonal outline reach 3:1', () => {
+  for (const [cor, fundo] of [['cacau', 'creme'], ['cacau', 'papel'], ['morango', 'papel'], ['morango', 'creme']]) {
+    assert.ok(contraste(cor, fundo) >= 3, `${cor}/${fundo}`);
+  }
+});
