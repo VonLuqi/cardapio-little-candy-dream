@@ -133,10 +133,11 @@ export const COM_ARTE_PROPRIA = [
   'pave-artesanal-zero', 'natal-pave', 'natal-tortas',
 ];
 
-/** The two sizes of a watercolor: 640x480 and 320x240. */
+/** The three sizes of a watercolor: 320, 480 and 640 wide (4:3). */
 function arquivosDaArte(id, alt) {
   const base = `assets/images/ilustracoes/${id}`;
-  return { src: `${base}.webp`, srcset: `${base}-320.webp 320w, ${base}.webp 640w`, alt };
+  const srcset = `${base}-320.webp 320w, ${base}-480.webp 480w, ${base}.webp 640w`;
+  return { src: `${base}.webp`, srcset, alt };
 }
 
 /** Watercolor opening a category; decorative, the heading beside it names the category. */

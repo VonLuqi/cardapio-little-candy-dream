@@ -314,7 +314,7 @@ a {
 .secao .grade {
   display: grid;
   /* two columns; one when large text no longer fits two */
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(8.5rem, calc(50% - 7px))), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(8.5rem, calc(50% - var(--espaco-12) / 2 - 0.5px))), 1fr));
   gap: var(--espaco-12);
   margin-top: var(--espaco-8);
 }
@@ -552,8 +552,7 @@ img.arte {
     gap: var(--espaco-12);
   }
 
-  .card.destaque .arte,
-  .grade-kit .arte {
+  .card.destaque .arte {
     width: min(124px, 36%);
     aspect-ratio: 1;
   }

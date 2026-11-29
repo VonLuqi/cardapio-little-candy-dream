@@ -445,6 +445,18 @@
   }
 }
 
+/* large text in a narrow column: the summary goes back to one column before the text gets squeezed */
+.secao[data-cat='kit-festa'] {
+  container-type: inline-size;
+}
+
+@container (max-width: 24rem) {
+  .secao .kit-resumo {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
 /* ---------- small screens: bar and sheet ---------- */
 .sacola-lateral {
   display: none;

@@ -61,13 +61,14 @@ test('each category opens with its own watercolor, once, decorative', () => {
   assert.equal(kit.todos().find((n) => n.classes().includes('kit-resumo')).com('img').length, 0);
 });
 
-test('every picture reserves its place, offers both sizes and hides itself if the file fails', () => {
+test('every picture reserves its place, offers three sizes and hides itself if the file fails', () => {
   const imagens = secoes.flatMap(({ no }) => no.com('img'));
   assert.equal(imagens.length, dados.categorias.length + COM_ARTE_PROPRIA.length);
   for (const img of imagens) {
     const { src, srcset, sizes, width, height, loading, decoding } = img.atributos;
     assert.deepEqual([width, height, loading, decoding], ['640', '480', 'lazy', 'async'], src);
-    assert.equal(srcset, `${src.replace('.webp', '-320.webp')} 320w, ${src} 640w`);
+    const menor = (largura) => src.replace('.webp', `-${largura}.webp`);
+    assert.equal(srcset, `${menor(320)} 320w, ${menor(480)} 480w, ${src} 640w`);
     assert.match(sizes, /^(\(max-width: [\d.]+px\) (\d+px|calc\(\d+vw - \d+px\)), )+\d+px$/);
     // src last, so the browser sees the other candidate before it starts a download
     assert.ok(Object.keys(img.atributos).indexOf('src') > Object.keys(img.atributos).indexOf('srcset'), src);
@@ -77,23 +78,27 @@ test('every picture reserves its place, offers both sizes and hides itself if th
   }
 });
 
-test('every address resolves to a shipped file and no file is left over', () => {
+test('every category and painted product has its 320, 480 and 640 files, and none is left over', () => {
+  const donos = [...dados.categorias.map((c) => c.id), ...COM_ARTE_PROPRIA];
+  const esperados = donos.flatMap((id) => ['-320', '-480', ''].map((t) => `${PASTA}${id}${t}.webp`)).sort();
   const usadas = [
     ...dados.categorias.map(ilustracaoDaCategoria),
     ...dados.produtos.map(ilustracaoDoProduto).filter(Boolean),
   ].flatMap(({ srcset }) => srcset.split(', ').map((c) => c.split(' ')[0]));
-  assert.equal(usadas.length, 28);
-  assert.deepEqual(usadas.sort(), readdirSync(new URL(PASTA, raiz)).map((n) => PASTA + n).sort());
+  assert.equal(usadas.length, 42);
+  assert.deepEqual(usadas.sort(), esperados);
+  assert.deepEqual(readdirSync(new URL(PASTA, raiz)).map((n) => PASTA + n).sort(), esperados);
 });
 
-test('files are transparent WebP: 640x480 under 40 KB, 320x240 up to 20 KB', () => {
+test('files are transparent WebP of their width: 320 up to 20 KB, 480 up to 24 KB, 640 under 40 KB', () => {
+  const MEDIDAS = { 320: [240, 20], 480: [360, 24], 640: [480, 40] };
   for (const nome of readdirSync(new URL(PASTA, raiz))) {
     const bytes = readFileSync(new URL(PASTA + nome, raiz));
-    const pequena = nome.endsWith('-320.webp');
-    assert.ok(bytes.length <= (pequena ? 20 : 40) * 1024, `${nome}: ${bytes.length} bytes`);
+    const largura = Number(nome.match(/-(320|480)\.webp$/)?.[1] ?? 640);
+    const [altura, limite] = MEDIDAS[largura];
+    assert.ok(bytes.length <= limite * 1024, `${nome}: ${bytes.length} bytes`);
     assert.equal(bytes.toString('latin1', 0, 4) + bytes.toString('latin1', 8, 16), 'RIFFWEBPVP8X', nome);
     assert.ok(bytes[20] & 0x10, `${nome}: no alpha`);
-    assert.deepEqual([bytes.readUIntLE(24, 3) + 1, bytes.readUIntLE(27, 3) + 1],
-      pequena ? [320, 240] : [640, 480], nome);
+    assert.deepEqual([bytes.readUIntLE(24, 3) + 1, bytes.readUIntLE(27, 3) + 1], [largura, altura], nome);
   }
 });
