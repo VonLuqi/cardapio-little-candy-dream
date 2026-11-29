@@ -74,5 +74,10 @@ export function ligarDialogo(dialogo) {
 /** Placeholder for the watercolor art of a later phase. */
 export const arte = (classe = '') => el('div', { class: `arte ${classe}`.trim(), 'aria-hidden': 'true' });
 
+/** Painted watercolor, a 640x480 transparent file; the size is declared so nothing moves when it arrives. */
+export const ilustracao = ({ src, nome }, classe = '') => el('img', {
+  class: `arte ${classe}`.trim(), width: 640, height: 480, loading: 'lazy', decoding: 'async', alt: `Ilustração: ${nome}`, src,
+});
+
 /** Narrow boxes must never break between "R$" and the number. */
 export const semQuebra = (texto) => texto.replaceAll(/R\$\s/g, 'R$ ');

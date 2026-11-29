@@ -353,6 +353,33 @@ a {
     var(--tinta-suave);
 }
 
+/* painted watercolor: the whole drawing, on cream */
+img.arte {
+  height: auto;
+  background: var(--creme);
+  object-fit: contain;
+}
+
+/* opening of a category: title and its watercolor */
+.secao-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-12);
+}
+
+.secao-topo .arte {
+  width: min(168px, 44%);
+  aspect-ratio: 4 / 3;
+}
+
+.secao .arte-natal {
+  display: block;
+  width: min(100%, 240px); /* keeps the first products near the top on phones */
+  margin: 0 auto var(--espaco-8);
+  aspect-ratio: 4 / 3;
+}
+
 .texto {
   display: flex;
   flex-direction: column;
@@ -479,7 +506,9 @@ a {
 }
 
 .kit-resumo .arte {
-  aspect-ratio: 326 / 120;
+  align-self: center;
+  width: min(100%, 280px);
+  aspect-ratio: 4 / 3;
 }
 
 .secao .kit-resumo h3 {
@@ -608,10 +637,6 @@ body[data-vista='sazonal'] :is(.morango, .lema) {
   .card .desc {
     display: block;
   }
-
-  .kit-resumo .arte {
-    display: none;
-  }
 }
 
 /* ---------- desktop ---------- */
@@ -708,6 +733,19 @@ body[data-vista='sazonal'] :is(.morango, .lema) {
 
   .arte {
     aspect-ratio: 278 / 170;
+  }
+
+  .secao-topo .arte {
+    width: min(232px, 40%);
+  }
+
+  .secao .arte-natal {
+    width: min(100%, 300px);
+  }
+
+  /* four narrow cards in a row: the wide desktop box would shrink the drawing */
+  .grade-kit .arte {
+    aspect-ratio: 4 / 3;
   }
 
   .texto::before {

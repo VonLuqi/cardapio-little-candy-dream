@@ -7,14 +7,14 @@
  */
 import {
   abaInicial, abasDoDia, buscar, buscaDeTeste, buscaSemId, formatarBRL, gruposPorSubcategoria, hojeISO,
-  normalizar, notaDoCartao, painelDoEndereco, precoDoCartao, produtosDa,
+  ilustracaoDe, normalizar, notaDoCartao, painelDoEndereco, precoDoCartao, produtosDa,
 } from './vitrine-regras.mjs';
 import { criarPainel } from './vitrine-painel.mjs';
 import { criarSacola } from './sacola-painel.mjs';
 import { guardarNaSacola } from './sacola.mjs';
 import { ID_KIT, kitDo } from './kit.mjs';
 import { bloqueioDaTemporada } from './pedido.mjs';
-import { arte, el, semQuebra } from './vitrine-dom.mjs';
+import { el, ilustracao, semQuebra } from './vitrine-dom.mjs';
 
 const barra = document.querySelector('.abas');
 const vitrine = document.getElementById('vitrine');
@@ -33,7 +33,7 @@ const idDoPainel = (produto) => (produto.categoria === ID_KIT ? ID_KIT : produto
 
 const hojeAgora = () => hojeISO(new Date(), buscaDeTeste(location.hostname, location.search));
 
-function cartao(produto, { titulo = 'h3', classe = '', nota = notaDoCartao(produto) } = {}) {
+function cartao(produto, { categoria, titulo = 'h3', classe = '', nota = notaDoCartao(produto) }) {
   const nome = el('button', {
     type: 'button', class: 'abrir', 'aria-haspopup': 'dialog', 'data-id': idDoPainel(produto),
   }, produto.nome);
@@ -43,7 +43,8 @@ function cartao(produto, { titulo = 'h3', classe = '', nota = notaDoCartao(produ
     el('p', { class: 'preco' }, semQuebra(precoDoCartao(produto))),
   );
   if (nota) texto.append(el('p', { class: 'nota' }, semQuebra(nota)));
-  return el('li', { class: `card ${classe}`.trim(), 'data-cat': produto.categoria, 'data-id': produto.id }, arte(), texto);
+  return el('li', { class: `card ${classe}`.trim(), 'data-cat': produto.categoria, 'data-id': produto.id },
+    ilustracao(ilustracaoDe(categoria, produto)), texto);
 }
 
 const grade = (cartoes, classe = 'grade') => el('ul', { class: classe, role: 'list' }, ...cartoes);
@@ -55,33 +56,35 @@ const dicaDoNatal = () => el('p', { class: 'dica' },
 );
 
 function secaoComum(categoria, produtos) {
-  const cartoes = produtos.map((p) => cartao(p, { classe: p.id === categoria.cardDestaque ? 'destaque' : '' }));
-  return [el('h2', {}, categoria.titulo), grade(cartoes)];
+  const cartoes = produtos.map((p) => cartao(p, { categoria, classe: p.id === categoria.cardDestaque ? 'destaque' : '' }));
+  const topo = el('div', { class: 'secao-topo' }, el('h2', {}, categoria.titulo), ilustracao(ilustracaoDe(categoria)));
+  return [topo, grade(cartoes)];
 }
 
 /** Fresh copy of a text block kept in index.html. */
 const modelo = (id) => document.getElementById(id).content.cloneNode(true);
 
-function secaoSazonal(produtos) {
+function secaoSazonal(categoria, produtos) {
   const grupos = gruposPorSubcategoria(produtos).flatMap(([nome, grupo], i) => [
     el('h2', {}, nome),
     ...(i === 0 ? [dicaDoNatal()] : []),
-    grade(grupo.map((p) => cartao(p))),
+    grade(grupo.map((p) => cartao(p, { categoria }))),
   ]);
-  return [modelo('natal-intro'), ...grupos, modelo('natal-pendente')];
+  const abertura = ilustracao(ilustracaoDe(categoria), 'arte-natal');
+  return [abertura, modelo('natal-intro'), ...grupos, modelo('natal-pendente')];
 }
 
 function secaoKit(categoria, produtos) {
   const total = produtos.reduce((soma, p) => soma + p.preco, 0);
   const resumo = el('div', { class: 'kit-resumo' },
-    arte(),
+    ilustracao(ilustracaoDe(categoria)),
     el('h3', {}, 'Kit Festa personalizado'),
     el('p', { class: 'regra' }, categoria.regra),
     el('p', { class: 'itens' }, produtos.map((p) => p.nome).join(' · ')),
     el('p', { class: 'preco' }, semQuebra(`Com os ${produtos.length} itens: ${formatarBRL(total)} por kit`)),
     el('button', { type: 'button', class: 'botao montar-kit', 'aria-haspopup': 'dialog', 'data-id': ID_KIT }, 'Montar meu kit'),
   );
-  const cartoes = produtos.map((p) => cartao(p, { titulo: 'h4', nota: '' }));
+  const cartoes = produtos.map((p) => cartao(p, { categoria, titulo: 'h4', nota: '' }));
   return [
     el('h2', {}, categoria.titulo),
     el('p', { class: 'chamada' }, categoria.texto),
@@ -92,7 +95,7 @@ function secaoKit(categoria, produtos) {
 }
 
 function secao(categoria, produtos) {
-  const conteudo = categoria.temporada ? secaoSazonal(produtos)
+  const conteudo = categoria.temporada ? secaoSazonal(categoria, produtos)
     : categoria.id === 'kit-festa' ? secaoKit(categoria, produtos)
       : secaoComum(categoria, produtos);
   return el('section', { id: categoria.ancora, class: 'secao', 'data-cat': categoria.id }, ...conteudo);
@@ -174,7 +177,7 @@ function iniciar(dados) {
     contagem.hidden = !quantos;
     resultados.replaceChildren(...(quantos
       ? grupos.map(({ categoria, produtos }) => el('section', { class: 'secao' },
-        el('h2', {}, categoria.titulo), grade(produtos.map((p) => cartao(p)))))
+        el('h2', {}, categoria.titulo), grade(produtos.map((p) => cartao(p, { categoria })))))
       : [el('div', { class: 'vazio', role: 'status' },
         el('p', {}, `Nenhum doce encontrado para “${termo.trim()}”.`),
         el('button', { type: 'button', class: 'link' }, 'Limpar busca'))]));
@@ -412,6 +415,10 @@ function iniciar(dados) {
       history.replaceState(null, '', `${location.search}#${primeira.ancora}`);
     }
   }
+  // only the art that opens the first view is fetched ahead; the rest waits to be scrolled to
+  const primeiraArte = document.getElementById(atual.ancora).querySelector('img.arte');
+  primeiraArte.loading = 'eager';
+  primeiraArte.fetchPriority = 'high';
   formulario.hidden = false;
 }
 

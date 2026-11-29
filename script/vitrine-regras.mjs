@@ -125,6 +125,20 @@ export function produtosDa(dados, categoriaId) {
     .sort((a, b) => a.ordem - b.ordem);
 }
 
+// ---------- art ----------
+
+/** Products painted on their own; every other one shows the watercolor of its category. */
+export const COM_ARTE_PROPRIA = [
+  'morango-do-amor', 'docinhos-tradicionais', 'brigadeiro-gourmet', 'bolo-de-pote', 'bolo-aniversario',
+  'pave-artesanal-zero', 'natal-pave', 'natal-tortas',
+];
+
+/** Watercolor of a category, or of one of its products: the file and the name of what it shows. */
+export function ilustracaoDe(categoria, produto) {
+  const dono = COM_ARTE_PROPRIA.includes(produto?.id) ? produto : categoria;
+  return { src: `assets/images/ilustracoes/${dono.id}.webp`, nome: dono.nome ?? dono.titulo };
+}
+
 // ---------- search ----------
 
 /** Lowercase, no accents, single spaces: "  Paçoca " -> "pacoca". */
