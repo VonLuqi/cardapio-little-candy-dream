@@ -3,172 +3,66 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Little Candy Dream - Bem-vindo</title>
-    <link
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="css/default.css" />
-    <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/global.css" />
-    <link rel="stylesheet" href="css/index.css" />
-    <link rel="stylesheet" href="css/carrinho.css" />
+    <title>Little Candy Dream - Cardápio</title>
+    <meta name="description" content="Doces artesanais feitos por encomenda: docinhos, bolos, linha zero açúcar e kit festa." />
+    <meta name="theme-color" content="#fbf6ee" />
+    <link rel="icon" href="assets/images/logo/LogoIMG.svg" type="image/svg+xml" />
+    <link rel="preload" href="assets/fonts/fraunces-600-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/figtree-400-700-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/vitrine.css" />
+    <script type="module" src="script/vitrine.mjs"></script>
   </head>
-  <body>
-    <!-- Fundo Decorativo -->
-    <div class="bg-pattern fixed inset-0 pointer-events-none z-0"></div>
+  <body data-vista="catalogo">
+    <a class="pular" href="#vitrine">Pular para o cardápio</a>
 
-    <div class="relative z-10 container-small mt-lg">
-      <!-- Contato Rápido -->
-      <section class="contact-strip animate-fade-in" aria-label="Contatos principais">
-        <a href="https://wa.me/5534984043941?text=Ol%C3%A1!%20Gostaria%20de%20fazer%20um%20pedido!" target="_blank" rel="noopener noreferrer" class="contact-pill whatsapp">
-          <i class="fab fa-whatsapp"></i>
-          <span>WhatsApp</span>
-        </a>
-        <a href="https://www.instagram.com/nessaconfeitariaartistica/" target="_blank" rel="noopener noreferrer" class="contact-pill instagram">
-          <i class="fab fa-instagram"></i>
-          <span>Instagram</span>
-        </a>
-      </section>
-      
-      <!-- Logo / Título -->
-      <div class="mb-2xl animate-fade-in text-center">
-         <div class="mb-lg flex-center">
-            <img src="assets/images/logo/LogoIMG.svg" alt="Little Candy Dream Logo" class="logo-image">
-         </div>
-         <h1 class="serif">Little Candy Dream</h1>
-         <p class="subtitle">Doçura Todo Dia</p>
-         <p class="tagline">Escolha seu cardápio e descubra o doce sabor da perfeição</p>
+    <div class="pagina">
+      <div class="coluna">
+        <header class="abertura">
+          <img class="logo" src="assets/images/logo/LogoIMG.svg" alt="" width="517" height="600" />
+          <!-- placeholder for the 3D strawberry of a later phase -->
+          <span class="morango" aria-hidden="true"></span>
+          <h1>Little Candy Dream</h1>
+          <p class="lema">Doces artesanais feitos por encomenda</p>
+        </header>
+
+        <nav class="abas" aria-label="Categorias"></nav>
+
+        <div class="ceu" hidden>
+          <svg viewBox="0 0 320 190" preserveAspectRatio="xMaxYMin meet" aria-hidden="true" focusable="false">
+            <circle class="lua" cx="268" cy="38" r="16" />
+            <circle class="lua-sombra" cx="276" cy="33" r="14" />
+            <g class="estrelas">
+              <circle cx="30" cy="30" r="1.3" />
+              <circle cx="70" cy="18" r="1.3" />
+              <circle cx="120" cy="40" r="1.3" />
+              <circle cx="190" cy="22" r="1.3" />
+              <circle cx="226" cy="58" r="1.3" />
+              <circle cx="60" cy="70" r="1.3" />
+              <circle cx="150" cy="16" r="1.3" />
+            </g>
+          </svg>
+          <h2></h2>
+          <p></p>
+        </div>
+
+        <main id="vitrine" tabindex="-1">
+          <p class="aviso" role="status">Carregando o cardápio…</p>
+          <noscript>
+            <p class="aviso">
+              Ative o JavaScript para ver o cardápio, ou
+              <a href="https://wa.me/5534984043941?text=Ol%C3%A1!%20Gostaria%20de%20fazer%20um%20pedido!">peça pelo WhatsApp</a>.
+            </p>
+          </noscript>
+        </main>
       </div>
-
-      <!-- SEÇÃO: Cardápios Ativos -->
-      <section class="menu-section">
-        <h2 class="section-title">
-          <i class="fas fa-heart icon-heart"></i> Cardápios Disponíveis
-        </h2>
-        <div class="menu-list">
-          
-          <!-- Botão Cardápio Clássico -->
-          <a href="cardapio-classico.html" class="menu-link">
-            <div class="menu-card">
-              <div class="menu-icon-wrapper bg-red">
-                <i class="fas fa-star"></i>
-              </div>
-              <div class="menu-content">
-                <h3>Cardápio Clássico</h3>
-                <p>Delícias especiais</p>
-              </div>
-              <div class="menu-arrow">
-                <i class="fas fa-chevron-right"></i>
-              </div>
-            </div>
-          </a>
-
-          <!-- Botão Docinhos Clássicos -->
-          <a href="cardapio-docinhos-classicos.html" class="menu-link">
-            <div class="menu-card">
-              <div class="menu-icon-wrapper bg-gold">
-                <i class="fas fa-cookie-bite"></i>
-              </div>
-              <div class="menu-content">
-                <h3>Docinhos Clássicos</h3>
-                <p>Para todas as ocasiões</p>
-              </div>
-              <div class="menu-arrow">
-                <i class="fas fa-chevron-right"></i>
-              </div>
-            </div>
-          </a>
-
-          <!-- Botão Bolos -->
-          <a href="cardapio-bolos.html" class="menu-link">
-            <div class="menu-card">
-              <div class="menu-icon-wrapper bg-brown">
-                <i class="fas fa-cake-candles"></i>
-              </div>
-              <div class="menu-content">
-                <h3>Bolos</h3>
-                <p>Recheados, caseirinhos e mais</p>
-              </div>
-              <div class="menu-arrow">
-                <i class="fas fa-chevron-right"></i>
-              </div>
-            </div>
-          </a>
-
-          <!-- Botão Cardápio Sem Açúcar -->
-          <a href="cardapio-sem-açucar.html" class="menu-link">
-            <div class="menu-card">
-              <div class="menu-icon-wrapper bg-green">
-                <i class="fas fa-leaf"></i>
-              </div>
-              <div class="menu-content">
-                <h3>Linha Zero Açúcar</h3>
-                <p>Leveza e sabor para todos</p>
-              </div>
-              <div class="menu-arrow">
-                <i class="fas fa-chevron-right"></i>
-              </div>
-            </div>
-          </a>
-
-          <!-- Botão Kit Festa -->
-          <a href="cardapio-kit-festa.html" class="menu-link">
-            <div class="menu-card">
-              <div class="menu-icon-wrapper bg-gold">
-                <i class="fas fa-gift"></i>
-              </div>
-              <div class="menu-content">
-                <h3>Kit Festa</h3>
-                <p>Personalizado para sua celebração</p>
-              </div>
-              <div class="menu-arrow">
-                <i class="fas fa-chevron-right"></i>
-              </div>
-            </div>
-          </a>
-        </div>
-      </section>
-
-      <!-- SEÇÃO: Cardápios Sazonais -->
-      <section class="menu-section mt-lg">
-        <h2 class="section-title">
-          <i class="fas fa-tree" style="color: var(--color-zero-primary); font-size: 1.5rem" aria-hidden="true"></i> Cardápios Sazonais
-        </h2>
-        <div class="menu-list">
-
-          <!-- Botão Cardápio de Natal -->
-          <a href="cardapio-de-natal.html" class="menu-link">
-            <div class="menu-card">
-              <div class="menu-icon-wrapper bg-red">
-                <i class="fas fa-snowflake"></i>
-              </div>
-              <div class="menu-content">
-                <h3>Cardápio de Natal</h3>
-                <p>Especiais de Natal 2026</p>
-              </div>
-              <div class="menu-arrow">
-                <i class="fas fa-chevron-right"></i>
-              </div>
-            </div>
-          </a>
-        </div>
-      </section>
-
-      <!-- Rodapé Simples -->
-      <footer class="footer">
-        <p>Feito com amor <i class="fas fa-heart icon-heart-small"></i> para adoçar o seu dia</p>
-      </footer>
-
     </div>
 
-    <!-- Carrinho -->
-    <script src="script/carrinho.js"></script>
-    <!-- Index Interactions -->
-    <script src="script/index-interactions.js"></script>
+    <template id="aviso-erro">
+      <p class="aviso" role="alert">
+        Não foi possível carregar o cardápio. Recarregue a página ou
+        <a href="https://wa.me/5534984043941?text=Ol%C3%A1!%20Gostaria%20de%20fazer%20um%20pedido!">peça pelo WhatsApp</a>.
+      </p>
+    </template>
   </body>
 </html>

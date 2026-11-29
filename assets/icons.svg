@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Own icon sprite: 24x24, single 1.8 stroke, colored by currentColor.
+     Usage: <svg width="24" height="24" aria-hidden="true"><use href="assets/icons.svg#busca"/></svg> -->
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="busca" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13Z M15.5 15.5L20 20"/>
+  </symbol>
+  <symbol id="sacola" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 8h14l-1.2 12H6.2Z M9 8V6.5a3 3 0 0 1 6 0V8"/>
+  </symbol>
+  <symbol id="mais" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 5v14 M5 12h14"/>
+  </symbol>
+  <symbol id="menos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 12h14"/>
+  </symbol>
+  <symbol id="fechar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 6l12 12 M18 6L6 18"/>
+  </symbol>
+  <symbol id="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.5 12.5l4.5 4.5L19.5 7"/>
+  </symbol>
+  <symbol id="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 5l7 7l-7 7"/>
+  </symbol>
+  <symbol id="conversa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 20l1.4-4A8 8 0 1 1 8 18.6Z M8.5 10.5h7 M8.5 13.5h4.5"/>
+  </symbol>
+  <symbol id="retirada" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 10l1.5-5h13L20 10 M5 10v10h14V10 M10 20v-5h4v5"/>
+  </symbol>
+  <symbol id="entrega" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 7h11v9H3Z M14 10h4l3 3v3h-7 M7 16.5a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6Z M17 16.5a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6Z"/>
+  </symbol>
+  <symbol id="data" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 6h16v14H4Z M4 10h16 M8 3.5V7 M16 3.5V7"/>
+  </symbol>
+  <symbol id="alergeno" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3.5L21.5 20h-19Z M12 9.5v5 M12 17v.5"/>
+  </symbol>
+</svg>

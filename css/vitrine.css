@@ -1,0 +1,616 @@
+/* Single-page menu. Mobile first (screens M1, M4, M6); desktop from 1100px (D1, D3, D4). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: var(--creme);
+  color: var(--cacau);
+  font-family: var(--fonte-texto);
+  font-size: var(--texto-15);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+.secao h3:not(.nome) {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  color: var(--vinho);
+}
+
+:focus-visible {
+  outline: 3px solid var(--cacau);
+  outline-offset: 2px;
+}
+
+#vitrine:focus-visible {
+  outline-offset: -3px;
+}
+
+.pular {
+  position: absolute;
+  left: var(--espaco-8);
+  top: -4rem;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  padding: 0 var(--espaco-16);
+  border-radius: var(--raio-pilula);
+  background: var(--vinho);
+  color: var(--papel);
+  font-weight: 700;
+}
+
+.pular:focus {
+  top: var(--espaco-8);
+}
+
+.coluna {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ---------- header ---------- */
+.abertura {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 224px;
+  padding: 148px var(--espaco-16) var(--espaco-12);
+  background: linear-gradient(var(--tinta-suave), var(--creme));
+  text-align: center;
+}
+
+.logo {
+  position: absolute;
+  top: 14px;
+  left: var(--espaco-16);
+  width: 44px;
+  height: auto;
+}
+
+.morango {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 120px;
+  height: 120px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, #ffd6dc, #e05a70 34%, #9e1a33 67%, #5e0a1c);
+}
+
+.abertura h1 {
+  font-size: var(--texto-30);
+}
+
+.lema {
+  margin-top: var(--espaco-4);
+  color: var(--cacau-2);
+}
+
+/* ---------- tabs ---------- */
+.abas {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: safe center;
+  gap: 2px;
+  min-height: 52px;
+  padding: var(--espaco-4) 2px; /* the six tabs fit at 390px; narrower screens scroll sideways */
+  overflow-x: auto;
+  background: var(--papel);
+  border-bottom: 1px solid var(--linha);
+  scrollbar-width: none;
+}
+
+.abas::-webkit-scrollbar {
+  display: none;
+}
+
+/* the link is the 44px target; the span is the visible pill */
+.abas a {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--alvo-toque);
+  min-height: var(--alvo-toque);
+  color: var(--cacau-2);
+  font-size: var(--texto-13);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.abas span {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: var(--raio-pilula);
+}
+
+.abas a:focus-visible {
+  outline: none;
+}
+
+.abas a:focus-visible span {
+  outline: 3px solid var(--cacau);
+  outline-offset: -1px;
+}
+
+.abas a[aria-current] span {
+  background: var(--vinho);
+  color: var(--papel);
+}
+
+.abas .aba-sazonal span {
+  border-color: var(--morango);
+  color: var(--morango);
+}
+
+.abas .aba-sazonal[aria-current] span {
+  background: var(--morango);
+  color: var(--papel);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* the seasonal tab is left out: morango on tinta-suave is below 4.5:1 */
+  .abas a:not([aria-current], .aba-sazonal):hover span {
+    background: var(--tinta-suave);
+  }
+}
+
+/* ---------- sections and cards ---------- */
+#vitrine {
+  padding: 0 var(--espaco-16) var(--espaco-32);
+}
+
+.aviso {
+  padding: var(--espaco-24) 0;
+  color: var(--cacau-2);
+}
+
+.secao {
+  padding-top: var(--espaco-16);
+  scroll-margin-top: 52px;
+}
+
+.secao h2 {
+  font-size: var(--texto-22);
+}
+
+.secao .grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-12);
+  margin-top: var(--espaco-8);
+}
+
+.secao .grade + h2 {
+  margin-top: var(--espaco-24);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 7px; /* 8px including the 1px border, as drawn */
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-16);
+  overflow-wrap: break-word;
+  --acento: var(--vinho);
+}
+
+.card[data-cat='docinhos'] { --acento: var(--caramelo); }
+.card[data-cat='bolos'] { --acento: var(--chocolate); }
+.card[data-cat='natal'] { --acento: var(--morango); }
+.card[data-cat='zero-acucar'] { --acento: var(--pistache); }
+
+/* placeholder watercolor */
+.arte {
+  flex: none;
+  width: 100%;
+  aspect-ratio: 157 / 118;
+  border-radius: var(--raio-12);
+  background:
+    radial-gradient(circle closest-side, #c23a5255, #c23a5200) 8% 22% / 62% 78% no-repeat,
+    radial-gradient(circle closest-side, #3f5e2e55, #3f5e2e00) 73% 8% / 32% 40% no-repeat,
+    radial-gradient(circle closest-side, #c9a22755, #c9a22700) 87% 82% / 48% 60% no-repeat,
+    var(--tinta-suave);
+}
+
+.texto {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.texto::before {
+  content: '';
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--acento);
+}
+
+.card .nome {
+  font-size: var(--texto-15);
+  font-weight: 600;
+}
+
+.card .desc {
+  display: none;
+  color: var(--cacau-2);
+  font-size: var(--texto-13);
+}
+
+.preco {
+  color: var(--caramelo);
+  font-size: var(--texto-16);
+  font-weight: 700;
+}
+
+.nota {
+  color: var(--cacau-2);
+  font-size: var(--texto-12);
+}
+
+/* ---------- Kit Festa ---------- */
+@media (max-width: 1099.98px) {
+  .secao[data-cat='kit-festa'] {
+    padding-top: var(--espaco-24);
+  }
+
+  .secao[data-cat='kit-festa'] > h2 {
+    font-size: var(--texto-30);
+  }
+}
+
+.chamada {
+  margin-top: var(--espaco-12);
+  color: var(--cacau-2);
+  line-height: 1.5;
+}
+
+.kit-resumo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: var(--espaco-12);
+  padding: var(--espaco-16);
+  background: var(--papel);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-16);
+}
+
+.kit-resumo .arte {
+  aspect-ratio: 326 / 120;
+}
+
+.secao .kit-resumo h3 {
+  font-size: var(--texto-22);
+}
+
+.itens {
+  color: var(--cacau-2);
+  font-size: var(--texto-14);
+}
+
+.secao .subtitulo {
+  margin-top: var(--espaco-12);
+  font-size: var(--texto-22);
+}
+
+/* horizontal cards: featured product (M1) and kit items (M6) */
+@media (max-width: 699.98px) {
+  .secao .grade-kit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card.destaque,
+  .grade-kit .card {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--espaco-12);
+  }
+
+  .card.destaque .arte,
+  .grade-kit .arte {
+    width: min(124px, 36%);
+    aspect-ratio: 1;
+  }
+
+  .card.destaque .texto,
+  .grade-kit .texto {
+    gap: var(--espaco-4);
+  }
+
+  .card.destaque .nome,
+  .grade-kit .nome {
+    font-family: var(--fonte-titulo);
+    font-size: var(--texto-18);
+    line-height: 1.25;
+  }
+
+  .card.destaque .desc,
+  .grade-kit .desc {
+    display: block;
+  }
+
+  .card.destaque .nota {
+    display: none;
+  }
+}
+
+/* ---------- Natal view ---------- */
+.ceu {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 232px;
+  padding: var(--espaco-16) var(--espaco-16) var(--espaco-12);
+  overflow: hidden;
+  background: linear-gradient(var(--noite), var(--noite-2));
+  text-align: center;
+}
+
+.ceu svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(100%, 544px);
+  aspect-ratio: 320 / 190;
+}
+
+.lua { fill: var(--lua); }
+.lua-sombra { fill: #3a0d198c; }
+.estrelas { fill: var(--estrela); opacity: 0.7; }
+
+.ceu h2 {
+  position: relative;
+  color: var(--creme-noite);
+  font-size: var(--texto-34);
+}
+
+.ceu p {
+  position: relative;
+  margin-top: var(--espaco-4);
+  color: var(--estrela);
+  font-weight: 500;
+}
+
+body[data-vista='sazonal'] .abertura {
+  flex-direction: row;
+  gap: 10px;
+  min-height: 64px;
+  padding: 0 var(--espaco-16);
+  background: var(--papel);
+}
+
+body[data-vista='sazonal'] .logo {
+  position: static;
+  width: 40px;
+}
+
+body[data-vista='sazonal'] .abertura h1 {
+  font-size: var(--texto-20);
+}
+
+body[data-vista='sazonal'] :is(.morango, .lema) {
+  display: none;
+}
+
+/* ---------- tablet ---------- */
+@media (min-width: 700px) {
+  .secao .grade {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  }
+
+  .card .desc {
+    display: block;
+  }
+
+  .kit-resumo .arte {
+    display: none;
+  }
+}
+
+/* ---------- desktop ---------- */
+@media (min-width: 1100px) {
+  /* the second column is reserved for the bag (next phase) */
+  .pagina {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    column-gap: var(--espaco-32);
+    max-width: calc(1658px + 2 * var(--espaco-48));
+    margin: 0 auto;
+    padding: var(--espaco-24) var(--espaco-48) 0;
+  }
+
+  .abertura {
+    align-items: flex-start;
+    min-height: 260px;
+    padding: 132px var(--espaco-32) var(--espaco-24);
+    border-radius: var(--raio-24);
+    text-align: left;
+  }
+
+  .logo {
+    top: 26px;
+    left: var(--espaco-32);
+    width: 76px;
+  }
+
+  .morango {
+    top: 20px;
+    left: auto;
+    right: 62px;
+    width: 220px;
+    height: 220px;
+    translate: none;
+  }
+
+  .abertura h1 {
+    font-size: var(--texto-44);
+  }
+
+  .lema {
+    margin-top: 10px;
+    font-size: var(--texto-18);
+  }
+
+  .abas {
+    justify-content: flex-start;
+    gap: var(--espaco-4);
+    margin-top: var(--espaco-16);
+    padding: var(--espaco-8) 0;
+    min-height: 64px;
+    background: var(--creme);
+    border-bottom: 0;
+  }
+
+  .abas a {
+    font-size: var(--texto-15);
+  }
+
+  .abas span {
+    height: var(--alvo-toque);
+    padding: 0 var(--espaco-16);
+    background: var(--papel);
+  }
+
+  #vitrine {
+    padding: 0 0 var(--espaco-48);
+  }
+
+  .secao {
+    padding-top: var(--espaco-16);
+    scroll-margin-top: 64px;
+  }
+
+  .secao:not([hidden]) + .secao {
+    padding-top: var(--espaco-48);
+  }
+
+  .secao h2,
+  .secao .subtitulo {
+    font-size: var(--texto-28);
+  }
+
+  .secao .grade {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--espaco-24) 20px;
+    margin-top: var(--espaco-12);
+  }
+
+  .secao .grade-kit {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .arte {
+    aspect-ratio: 278 / 170;
+  }
+
+  .texto::before {
+    width: 32px;
+  }
+
+  .card .nome {
+    font-family: var(--fonte-titulo);
+    font-size: var(--texto-20);
+    line-height: 1.25;
+  }
+
+  .grade-kit .nome {
+    font-size: var(--texto-18);
+  }
+
+  .card .desc {
+    font-size: var(--texto-14);
+  }
+
+  .preco {
+    font-size: var(--texto-18);
+  }
+
+  .nota {
+    font-size: var(--texto-13);
+  }
+
+  .kit-resumo {
+    padding: var(--espaco-32);
+  }
+
+  .chamada + .kit-resumo {
+    margin-top: var(--espaco-16);
+  }
+
+  .secao .subtitulo {
+    margin-top: var(--espaco-32);
+  }
+
+  /* Natal: the sky replaces the header and sits above the tabs */
+  body[data-vista='sazonal'] .abertura {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .ceu {
+    order: -1;
+    min-height: 260px;
+    padding-bottom: var(--espaco-32);
+    border-radius: var(--raio-24);
+  }
+
+  .ceu h2 {
+    font-size: var(--texto-52);
+  }
+
+  .ceu p {
+    margin-top: var(--espaco-12);
+    font-size: var(--texto-18);
+  }
+}

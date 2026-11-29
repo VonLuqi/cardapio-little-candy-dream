@@ -1,0 +1,77 @@
+/* Design tokens: FigCraft nova-vitrine.figcraft (collection "LC" + page "Tokens"). Light theme only. */
+
+@font-face {
+  font-family: 'Fraunces';
+  src: url('../assets/fonts/fraunces-600-latin.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Figtree';
+  src: url('../assets/fonts/figtree-400-700-latin.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Color */
+  --creme: #fbf6ee;       /* page */
+  --papel: #fffdf9;       /* cards, tabs */
+  --tinta-suave: #f3e9da; /* header and artwork background */
+  --cacau: #3b2a24;       /* main text */
+  --cacau-2: #6e5f57;     /* secondary text */
+  --vinho: #7a1328;       /* main action, active tab */
+  --vinho-2: #5e0f21;     /* pressed */
+  --morango: #c23a52;     /* Natal */
+  --caramelo: #8a5f10;    /* prices */
+  --dourado: #c9a227;     /* ornament only */
+  --pistache: #3f5e2e;    /* Zero Açúcar */
+  --chocolate: #5a3a2c;   /* Bolos */
+  --linha: #e8dccb;       /* decorative divider */
+  --contorno: #99826f;    /* control border (3:1) */
+  --noite: #2a0a14;       /* Natal sky, top */
+  --noite-2: #6b1427;     /* Natal sky, bottom */
+  --creme-noite: #f4eadf; /* text on the night sky */
+  --estrela: #f2d58a;     /* stars and Natal subtitle */
+  --lua: #f7e7c6;         /* moon */
+
+  /* Type */
+  --fonte-titulo: 'Fraunces', Georgia, serif;
+  --fonte-texto: 'Figtree', system-ui, sans-serif;
+  --texto-12: 0.75rem;
+  --texto-13: 0.8125rem;
+  --texto-14: 0.875rem;
+  --texto-15: 0.9375rem;
+  --texto-16: 1rem;
+  --texto-18: 1.125rem;
+  --texto-20: 1.25rem;
+  --texto-22: 1.375rem;
+  --texto-28: 1.75rem;
+  --texto-30: 1.875rem;
+  --texto-34: 2.125rem;
+  --texto-44: 2.75rem;
+  --texto-52: 3.25rem;
+
+  /* Space */
+  --espaco-4: 0.25rem;
+  --espaco-8: 0.5rem;
+  --espaco-12: 0.75rem;
+  --espaco-16: 1rem;
+  --espaco-24: 1.5rem;
+  --espaco-32: 2rem;
+  --espaco-48: 3rem;
+
+  /* Radius */
+  --raio-10: 10px;
+  --raio-12: 12px;
+  --raio-16: 16px;
+  --raio-24: 24px;
+  --raio-pilula: 999px;
+
+  --alvo-toque: 44px;
+}
