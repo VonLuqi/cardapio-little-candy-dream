@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 const raiz = new URL('../', import.meta.url);
 const ler = (caminho) => readFileSync(new URL(caminho, raiz), 'utf8');
 const html = ler('index.html');
-const css = ['tokens', 'vitrine', 'painel', 'sacola'].map((n) => ler(`css/${n}.css`)).join('');
+const css = ['tokens', 'vitrine', 'painel', 'sacola', 'info'].map((n) => ler(`css/${n}.css`)).join('');
 const scripts = [
   'vitrine', 'vitrine-regras', 'vitrine-dom', 'vitrine-painel', 'sacola', 'sacola-painel', 'pedido', 'kit', 'kit-painel',
 ].map((n) => ler(`script/${n}.mjs`)).join('');
@@ -22,7 +22,9 @@ test('index.html loads no CDN and no external asset', () => {
 });
 
 test('the only external links are the shop contacts', () => {
-  for (const [url] of html.matchAll(/https?:\/\/[^"\s]+/g)) assert.match(url, /^https:\/\/wa\.me\/5534984043941/);
+  for (const [url] of html.matchAll(/https?:\/\/[^"\s]+/g)) {
+    assert.match(url, /^https:\/\/(wa\.me\/5534984043941|www\.instagram\.com\/nessaconfeitariaartistica\/$)/);
+  }
   // the only URLs in the scripts are the SVG namespace and the shop WhatsApp
   const livre = scripts.replace('http://www.w3.org/2000/svg', '').replace('https://wa.me/${WHATSAPP_NUMERO}', '');
   assert.doesNotMatch(css + livre, /https?:\/\//);
@@ -104,6 +106,8 @@ const TEXTO = [
   ['creme-noite', 'noite'], ['creme-noite', 'noite-2'], ['estrela', 'noite'], ['estrela', 'noite-2'],
   // price on a marked kit item (F2c)
   ['caramelo', 'tinta-suave'],
+  // footer (F2d)
+  ['creme', 'cacau'],
 ];
 
 test('19 color tokens', () => assert.equal(Object.keys(tokens).length, 19));

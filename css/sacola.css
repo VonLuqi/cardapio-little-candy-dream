@@ -452,7 +452,7 @@
 
 @media (max-width: 1099.98px) {
   /* room so the bar never covers the end of the page or the notice */
-  body.com-sacola #vitrine {
+  body.com-sacola .rodape {
     padding-bottom: 104px;
   }
 

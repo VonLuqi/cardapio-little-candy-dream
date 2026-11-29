@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="css/vitrine.css" />
     <link rel="stylesheet" href="css/painel.css" />
     <link rel="stylesheet" href="css/sacola.css" />
+    <link rel="stylesheet" href="css/info.css" />
     <script type="module" src="script/vitrine.mjs"></script>
   </head>
   <body data-vista="catalogo">
@@ -67,11 +68,68 @@
             </p>
           </noscript>
         </main>
+
+        <div class="info">
+          <section id="sobre" class="info-sobre" aria-labelledby="sobre-titulo">
+            <h2 id="sobre-titulo">Sobre a confeitaria</h2>
+            <p class="rascunho">Rascunho para revisão</p>
+            <!-- placeholder for the watercolor of a later phase -->
+            <div class="arte" aria-hidden="true"></div>
+            <p>A Little Candy Dream faz doces artesanais por encomenda: docinhos de festa, bolos, a linha zero açúcar, kits festa e o cardápio de Natal.</p>
+            <p>Recheios, coberturas e decorações dos bolos de aniversário são combinados com você.</p>
+            <p class="pendente">[A completar por vocês: quem faz os doces e desde quando.]</p>
+          </section>
+
+          <div class="info-encomenda">
+            <section id="como-encomendar" aria-labelledby="como-titulo">
+              <h2 id="como-titulo">Como encomendar</h2>
+              <p class="rascunho">Rascunho para revisão</p>
+              <ol class="passos-do-pedido">
+                <li>
+                  <h3>Escolha os doces</h3>
+                  <p><span class="dica-toque">Toque</span><span class="dica-clique">Clique</span> no produto, escolha sabor, tamanho e quantidade e adicione à sacola.</p>
+                </li>
+                <li>
+                  <h3>Revise a sacola</h3>
+                  <p>Se quiser, informe seu nome, a data e se é retirada ou entrega.</p>
+                </li>
+                <li>
+                  <h3>Envie pelo WhatsApp</h3>
+                  <p>A mensagem já vai escrita. A confeitaria confirma o pedido na conversa.</p>
+                </li>
+              </ol>
+            </section>
+
+            <section class="antes" aria-labelledby="antes-titulo">
+              <h2 id="antes-titulo">Antes de pedir</h2>
+              <p>Faça sua encomenda com antecedência.</p>
+              <p>Docinhos por cento: mínimo de 20 unidades de cada sabor.</p>
+              <p>Morango do Amor: mínimo de 5 unidades.</p>
+              <p>[A confirmar por vocês: prazo, área de entrega e formas de pagamento.]</p>
+            </section>
+          </div>
+        </div>
       </div>
 
       <!-- desktop: the bag lives here; on smaller screens it moves into the sheet below -->
       <aside class="sacola-lateral" aria-labelledby="sacola-titulo"></aside>
     </div>
+
+    <footer class="rodape">
+      <div class="rodape-dentro">
+        <p class="rodape-nome">Little Candy Dream</p>
+        <nav aria-label="Rodapé">
+          <ul role="list">
+            <li><a href="#sobre">Sobre a confeitaria</a></li>
+            <li><a href="#como-encomendar">Como encomendar</a></li>
+            <li><a href="https://wa.me/5534984043941?text=Ol%C3%A1!%20Gostaria%20de%20fazer%20um%20pedido!" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
+            <li><a href="https://www.instagram.com/nessaconfeitariaartistica/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+          </ul>
+        </nav>
+        <p>Produtos podem conter traços de glúten, lactose e oleaginosas.</p>
+        <p>Feito com carinho para adoçar o seu dia.</p>
+      </div>
+    </footer>
 
     <button type="button" class="sacola-barra" aria-haspopup="dialog" hidden>
       <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/icons.svg#sacola" /></svg>
@@ -163,6 +221,20 @@
     </dialog>
 
     <p class="aviso-sacola" role="status"></p>
+
+    <!-- texts of the old Natal page, placed around the Natal products -->
+    <template id="natal-intro">
+      <div class="natal-intro">
+        <blockquote>
+          <p>“Celebre o Natal com doçura. Nossas sobremesas são feitas artesanalmente para tornar sua ceia inesquecível.”</p>
+        </blockquote>
+        <p><strong>Faça sua encomenda com antecedência.</strong></p>
+      </div>
+    </template>
+
+    <template id="natal-pendente">
+      <p class="pendente natal-pendente">[A confirmar por vocês: Manjar de Coco (tradicional manjar branco cremoso e suave com calda de ameixa), preço e como pedir.]</p>
+    </template>
 
     <template id="aviso-erro">
       <p class="aviso" role="alert">

@@ -28,6 +28,16 @@ function linhaDePreco(produto) {
   return `${prefixo}${produto.precoLabel} por ${nomeDaUnidade(produto.precoPor)}`;
 }
 
+/** Badges of the old Natal page: product id -> flavor -> text. */
+const SELOS_DE_SABOR = { 'natal-pave': { Pêssego: 'Clássico de Natal' } };
+
+function chipDeSabor(produto, tipo, sabor) {
+  const no = chip(tipo, 'sabor', sabor, sabor);
+  const selo = SELOS_DE_SABOR[produto.id]?.[sabor];
+  if (selo) no.querySelector('.chip-corpo').append(el('span', { class: 'selo' }, selo));
+  return no;
+}
+
 /** Choice controls of one product, in the order the customer decides them. */
 function controles(produto, escolha) {
   const partes = [];
@@ -70,7 +80,7 @@ function controles(produto, escolha) {
     partes.push(grupoDeChips(
       produto.saboresTitulo ?? 'Sabores',
       produto.saborUnico ? 'Escolha 1.' : 'Pode escolher mais de um.',
-      produto.sabores.map((s) => chip(tipo, 'sabor', s, s)),
+      produto.sabores.map((s) => chipDeSabor(produto, tipo, s)),
     ));
     if (produto.saboresDescricoes) partes.push(el('p', { class: 'ajuda', 'data-descricao-sabor': '', 'aria-live': 'polite' }));
     for (const [sabor, opcoes] of Object.entries(produto.saboresOpcoes ?? {})) {

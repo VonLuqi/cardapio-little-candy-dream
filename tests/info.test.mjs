@@ -1,0 +1,49 @@
+// Sobre, Como encomendar, Antes de pedir, footer and the texts of the old Natal page.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { dados, ler, produto } from './ajuda.mjs';
+
+const html = ler('../index.html');
+const texto = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+const rodape = html.slice(html.indexOf('<footer class="rodape">'), html.indexOf('</footer>', html.indexOf('<footer class="rodape">')));
+
+test('the three text blocks and their anchors', () => {
+  for (const marca of ['<section id="sobre"', '<section id="como-encomendar"', '<h2 id="antes-titulo">Antes de pedir</h2>']) {
+    assert.ok(html.includes(marca), marca);
+  }
+  assert.equal(html.match(/<ol class="passos-do-pedido">[\s\S]*?<\/ol>/)[0].match(/<li>/g).length, 3);
+});
+
+test('footer: anchors, WhatsApp, Instagram and the allergen line from the data', () => {
+  const links = [...rodape.matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(links, ['#sobre', '#como-encomendar', dados.meta.whatsapp, dados.meta.instagram]);
+  assert.equal(rodape.match(/target="_blank" rel="noopener noreferrer"/g).length, 2);
+  assert.ok(rodape.includes(`<p>${dados.meta.observacaoGeral}</p>`));
+});
+
+test('minimum orders written in the text are the ones of the data', () => {
+  assert.ok(texto.includes(`mínimo de ${produto('docinhos-tradicionais').pedidoMinimo} unidades de cada sabor`));
+  assert.ok(texto.includes(`Morango do Amor: mínimo de ${produto('morango-do-amor').pedidoMinimo} unidades`));
+});
+
+test('facts the owner still has to give stay in brackets', () => {
+  for (const pendencia of [
+    '[A completar por vocês: quem faz os doces e desde quando.]',
+    '[A confirmar por vocês: prazo, área de entrega e formas de pagamento.]',
+    '[A confirmar por vocês: Manjar de Coco (tradicional manjar branco cremoso e suave com calda de ameixa), preço e como pedir.]',
+  ]) {
+    assert.ok(texto.includes(pendencia), pendencia);
+  }
+  const kit = ler('../script/kit.mjs');
+  assert.match(kit, /'\[Quantidade mínima de kits: a definir pela confeitaria\]'/);
+  assert.match(kit, /'\[Sabores do suco: a definir pela confeitaria\]'/);
+});
+
+test('Natal: intro quote, order ahead and the Pêssego badge; no raffle, coupon or old deadline', () => {
+  const intro = html.match(/<template id="natal-intro">[\s\S]*?<\/template>/)[0].replace(/\s+/g, ' ');
+  assert.ok(intro.includes('“Celebre o Natal com doçura. Nossas sobremesas são feitas artesanalmente para tornar sua ceia inesquecível.”'));
+  assert.ok(intro.includes('Faça sua encomenda com antecedência.'));
+  assert.ok(produto('natal-pave').sabores.includes('Pêssego'));
+  assert.match(ler('../script/vitrine-painel.mjs'), /'natal-pave': \{ Pêssego: 'Clássico de Natal' \}/);
+  assert.doesNotMatch(html + ler('../data/produtos.json'), /sorteio|cupom|19\/12/i);
+});

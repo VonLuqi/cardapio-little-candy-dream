@@ -59,12 +59,16 @@ function secaoComum(categoria, produtos) {
   return [el('h2', {}, categoria.titulo), grade(cartoes)];
 }
 
+/** Fresh copy of a text block kept in index.html. */
+const modelo = (id) => document.getElementById(id).content.cloneNode(true);
+
 function secaoSazonal(produtos) {
-  return gruposPorSubcategoria(produtos).flatMap(([nome, grupo], i) => [
+  const grupos = gruposPorSubcategoria(produtos).flatMap(([nome, grupo], i) => [
     el('h2', {}, nome),
     ...(i === 0 ? [dicaDoNatal()] : []),
     grade(grupo.map((p) => cartao(p))),
   ]);
+  return [modelo('natal-intro'), ...grupos, modelo('natal-pendente')];
 }
 
 function secaoKit(categoria, produtos) {
@@ -344,6 +348,8 @@ function iniciar(dados) {
     const primeira = abaInicial(abas, location.hash, hoje);
     if (location.hash === `#${primeira.ancora}`) irPara(primeira);
     else mostrar(primeira);
+    // direct link to a text block: the cards rendered above it moved it down
+    if (['#sobre', '#como-encomendar'].includes(location.hash)) document.querySelector(location.hash).scrollIntoView();
     // direct link to the bag: on desktop it is already on screen
     if (location.hash === '#sacola' && !sacola.abrir()) {
       history.replaceState(null, '', `${location.search}#${primeira.ancora}`);
@@ -358,6 +364,5 @@ try {
   iniciar(await resposta.json());
 } catch (erro) {
   console.error(erro);
-  const aviso = document.getElementById('aviso-erro').content.cloneNode(true);
-  vitrine.replaceChildren(aviso);
+  vitrine.replaceChildren(modelo('aviso-erro'));
 }

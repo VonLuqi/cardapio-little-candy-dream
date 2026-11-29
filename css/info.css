@@ -1,0 +1,264 @@
+/* Sobre, Como encomendar, Antes de pedir and the footer (screens M5, D5). */
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-48);
+  padding: var(--espaco-16) var(--espaco-16) var(--espaco-32);
+}
+
+/* links of the footer stop below the pinned tabs */
+#sobre,
+#como-encomendar {
+  scroll-margin-top: 68px;
+}
+
+.info h2 {
+  font-size: var(--texto-28);
+}
+
+.rascunho {
+  align-self: flex-start;
+  justify-self: start;
+  padding: var(--espaco-4) var(--espaco-12);
+  border-radius: var(--raio-pilula);
+  background: var(--tinta-suave);
+  font-size: var(--texto-13);
+  font-weight: 600;
+}
+
+.info-sobre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+  font-size: var(--texto-16);
+  line-height: 1.5;
+}
+
+.info-sobre h2 {
+  margin-bottom: calc(-1 * var(--espaco-8));
+}
+
+.info-sobre .arte {
+  aspect-ratio: 358 / 150;
+  border-radius: var(--raio-16);
+}
+
+.pendente {
+  padding: var(--espaco-12);
+  border-radius: var(--raio-12);
+  background: var(--tinta-suave);
+  font-size: var(--texto-14);
+  font-weight: 600;
+}
+
+.info-encomenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+}
+
+.info-encomenda .rascunho {
+  display: inline-block;
+  margin-top: var(--espaco-8);
+}
+
+.passos-do-pedido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-16);
+  margin-top: var(--espaco-16);
+  list-style: none;
+  counter-reset: passo;
+}
+
+.passos-do-pedido li {
+  position: relative;
+  min-height: 32px;
+  padding-left: 44px;
+  counter-increment: passo;
+}
+
+.passos-do-pedido li::before {
+  content: counter(passo);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--vinho);
+  color: var(--papel);
+  font-weight: 700;
+}
+
+.passos-do-pedido h3 {
+  font-size: var(--texto-16);
+}
+
+.passos-do-pedido p {
+  color: var(--cacau-2);
+  font-size: var(--texto-14);
+  line-height: 1.5;
+}
+
+.info .antes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-12);
+  padding: var(--espaco-16);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-16);
+  background: var(--papel);
+  line-height: 1.5;
+}
+
+.info .antes h2 {
+  font-size: var(--texto-20);
+}
+
+/* ---------- Natal texts ---------- */
+.natal-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  margin-bottom: var(--espaco-16);
+  text-align: center;
+  line-height: 1.5;
+}
+
+.natal-intro blockquote {
+  max-width: 560px;
+  margin: 0 auto;
+  color: var(--cacau-2);
+  font-size: var(--texto-16);
+  font-style: italic;
+}
+
+.natal-intro strong {
+  font-size: var(--texto-14);
+}
+
+.natal-pendente {
+  margin-top: var(--espaco-24);
+}
+
+/* badge on a flavor chip */
+.selo {
+  padding: 1px var(--espaco-8);
+  border-radius: var(--raio-pilula);
+  background: var(--tinta-suave);
+  color: var(--cacau);
+  font-size: var(--texto-12);
+  font-weight: 600;
+}
+
+.chip input:checked + .chip-corpo .selo {
+  background: var(--papel);
+}
+
+.chip-corpo:has(.selo) {
+  flex-wrap: wrap;
+}
+
+/* ---------- footer ---------- */
+.rodape {
+  padding: var(--espaco-32) var(--espaco-16);
+  background: var(--cacau);
+  color: var(--creme);
+}
+
+.rodape-dentro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-12);
+  max-width: 1658px;
+  margin: 0 auto;
+  font-size: var(--texto-13);
+  line-height: 1.5;
+}
+
+.rodape-nome {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-22);
+  font-weight: 600;
+}
+
+.rodape ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--espaco-12);
+}
+
+.rodape a {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--alvo-toque);
+  min-height: var(--alvo-toque);
+  padding: 0 var(--espaco-8);
+  color: var(--creme);
+  font-size: var(--texto-15);
+  font-weight: 600;
+}
+
+.rodape :focus-visible {
+  outline-color: var(--creme);
+}
+
+@media (min-width: 1100px) {
+  .info {
+    padding: var(--espaco-48) 0;
+  }
+
+  #sobre,
+  #como-encomendar {
+    scroll-margin-top: 80px;
+  }
+
+  .info h2 {
+    font-size: var(--texto-30);
+  }
+
+  /* text on the left, watercolor on the right */
+  .info-sobre {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(4, auto) 1fr;
+    align-content: start;
+    column-gap: var(--espaco-32);
+  }
+
+  .info-sobre > * {
+    grid-column: 1;
+  }
+
+  .info-sobre > .arte {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    aspect-ratio: 600 / 415;
+    align-self: start;
+    border-radius: var(--raio-24);
+  }
+
+  .info-encomenda {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+    gap: var(--espaco-32);
+  }
+
+  .info .antes {
+    padding: var(--espaco-24);
+  }
+
+  .info .antes h2 {
+    font-size: var(--texto-22);
+  }
+
+  .rodape {
+    padding: var(--espaco-32) var(--espaco-48);
+  }
+}
