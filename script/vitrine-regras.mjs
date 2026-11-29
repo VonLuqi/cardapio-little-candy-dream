@@ -93,6 +93,118 @@ export function produtosDa(dados, categoriaId) {
     .sort((a, b) => a.ordem - b.ordem);
 }
 
+// ---------- search ----------
+
+/** Lowercase, no accents, single spaces: "  Paçoca " -> "pacoca". */
+export function normalizar(texto) {
+  return texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Products of the given categories that contain every word of `termo` (name, short text, group, flavors,
+ * options or category name). Returns [{ categoria, produtos }] only for categories with matches.
+ */
+export function buscar(dados, categorias, termo) {
+  const palavras = normalizar(termo).split(' ').filter(Boolean);
+  if (!palavras.length) return [];
+  return categorias
+    .map((categoria) => ({
+      categoria,
+      produtos: produtosDa(dados, categoria.id).filter((p) => {
+        const texto = normalizar([
+          p.nome, p.descricaoCurta, p.subcategoria, categoria.aba, categoria.titulo,
+          ...(p.sabores ?? []), ...(p.grupos ?? []).flatMap((g) => g.opcoes),
+          ...(p.tamanhos ?? []).map((t) => t.nome),
+        ].join(' '));
+        return palavras.every((palavra) => texto.includes(palavra));
+      }),
+    }))
+    .filter((grupo) => grupo.produtos.length);
+}
+
+// ---------- product choices and prices ----------
+
+/** Step of the per-flavor quantity of sweets sold with a minimum of 20 per flavor. */
+export const PASSO_SABOR = 20;
+
+/** Sweets with a minimum of 20 or more per flavor: the quantity is distributed among flavors. */
+export function distribuiPorSabor(produto) {
+  return Boolean(produto.sabores?.length) && produto.pedidoMinimo >= PASSO_SABOR;
+}
+
+/** Choice a product panel starts with. The first size is preselected; flavors and options are not. */
+export function escolhaInicial(produto) {
+  return {
+    tamanho: produto.tamanhos?.length ? 0 : null,
+    sabores: [],
+    subOpcoes: {}, // flavor -> option, e.g. { 'Bombom de Travessa': 'Uva' }
+    distribuicao: {}, // flavor -> units
+    grupos: (produto.grupos ?? []).map(() => ({ opcao: '', texto: '' })),
+    quantidade: produto.pedidoMinimo || 1,
+  };
+}
+
+export function quantidadeEscolhida(produto, escolha) {
+  if (!distribuiPorSabor(produto)) return escolha.quantidade;
+  return Object.values(escolha.distribuicao).reduce((soma, n) => soma + n, 0);
+}
+
+/** Every full hundred costs the "cento" price, the rest costs the unit price: 120 = cento + 20 units. */
+export function totalComCento(unidades, valorUnidade, valorCento) {
+  const centavos = Math.floor(unidades / 100) * Math.round(valorCento * 100)
+    + (unidades % 100) * Math.round(valorUnidade * 100);
+  return centavos / 100;
+}
+
+/**
+ * Price of a choice. `total` is in reais; `aPartirDe` marks totals that are only a floor
+ * (open price, or sold per kg with a price that changes with the size or version).
+ * `semCento` is what the same units would cost one by one.
+ */
+export function orcar(produto, escolha) {
+  const quantidade = quantidadeEscolhida(produto, escolha);
+  const tamanho = escolha.tamanho === null ? null : produto.tamanhos[escolha.tamanho];
+  const valoresDeTamanho = (produto.tamanhos ?? []).map((t) => valorDoRotulo(t.precoLabel));
+  const aPartirDe = produto.precoMinimo || (produto.precoPor === 'kg' && new Set(valoresDeTamanho).size > 1);
+
+  let total;
+  let semCento = null;
+  if (produto.precoUnidade) {
+    const unidade = valorDoRotulo(produto.precoUnidade);
+    total = totalComCento(quantidade, unidade, produto.preco);
+    semCento = (quantidade * Math.round(unidade * 100)) / 100;
+  } else {
+    const valor = tamanho ? valorDoRotulo(tamanho.precoLabel) : produto.preco;
+    total = (quantidade * Math.round(valor * 100)) / 100;
+  }
+  return { quantidade, total, aPartirDe, semCento, centoAplicado: semCento !== null && quantidade >= 100 && total < semCento };
+}
+
+/** First required choice still missing, as the text of the disabled button; '' when ready. */
+export function escolhaPendente(produto, escolha) {
+  if (distribuiPorSabor(produto)) return quantidadeEscolhida(produto, escolha) ? '' : 'Escolha os sabores';
+  if (produto.grupos?.length) {
+    for (const [i, grupo] of produto.grupos.entries()) {
+      const { opcao, texto } = escolha.grupos[i];
+      if (!opcao) return `Escolha: ${grupo.titulo}`;
+      if (opcao === 'Outro' && !texto.trim()) return 'Descreva o recheio';
+    }
+    return '';
+  }
+  if (produto.sabores?.length) {
+    if (!escolha.sabores.length) {
+      const titulo = produto.saboresTitulo ?? '';
+      if (/cobertura/i.test(titulo)) return 'Escolha a cobertura';
+      return /recheio/i.test(titulo) ? 'Escolha o recheio' : 'Escolha o sabor';
+    }
+    for (const sabor of escolha.sabores) {
+      const opcoes = produto.saboresOpcoes?.[sabor];
+      if (opcoes && !escolha.subOpcoes[sabor]) return `Escolha ${opcoes.join(' ou ')}`;
+    }
+  }
+  return '';
+}
+
 /** Products grouped by `subcategoria`, keeping menu order. */
 export function gruposPorSubcategoria(produtos) {
   const grupos = new Map();

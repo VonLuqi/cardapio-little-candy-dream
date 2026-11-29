@@ -740,6 +740,12 @@
         "Especiais"
       ],
       "saboresTitulo": "Sabores",
+      "saboresOpcoes": {
+        "Bombom de Travessa": [
+          "Uva",
+          "Morango"
+        ]
+      },
       "saboresDescricoes": {
         "Chocolate": "Com creme de brigadeiro cremoso ou mousse aerado de chocolate.",
         "Morango": "Fruta fresca ou geleia, com mousse de chocolate (branco/preto) ou creme patissière.",
@@ -799,6 +805,7 @@
       "saboresTitulo": "Sabores",
       "saborUnico": true,
       "obs": "Variações com bombom, frutas frescas, castanhas ou geleias têm um acréscimo no valor mínimo de R$ 15,00 (dependendo do tamanho da torta e do item acrescido).",
+      "obsDestaque": true,
       "imagem": null,
       "disponivel": true,
       "destaque": false
