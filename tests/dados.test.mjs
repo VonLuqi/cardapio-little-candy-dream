@@ -14,7 +14,7 @@ const porId = new Map(produtos.map((p) => [p.id, p]));
 const TIPOS = {
   id: 'string', categoria: 'string', subcategoria: 'string', ordem: 'number', nome: 'string', descricaoCurta: 'string',
   descricao: 'string', precoLabel: 'string', preco: 'number', precoPor: 'string', precoMinimo: 'boolean',
-  disponivel: 'boolean', destaque: 'boolean',
+  disponivel: 'boolean',
 };
 
 test('29 old products + 6 Natal families, unique ids', () => {
@@ -28,7 +28,6 @@ test('every product follows the schema', () => {
   const idsDeCategoria = new Set(categorias.map((c) => c.id));
   for (const p of produtos) {
     for (const [campo, tipo] of Object.entries(TIPOS)) assert.equal(typeof p[campo], tipo, `${p.id}.${campo}`);
-    assert.ok('imagem' in p, `${p.id}.imagem`);
     assert.ok(idsDeCategoria.has(p.categoria), `${p.id}: categoria ${p.categoria}`);
     assert.ok(p.preco > 0, `${p.id}: preco`);
     // per-cento products keep the cento value in preco; every label must match its number
@@ -53,10 +52,12 @@ test('every old product is still there with the same names and prices', () => {
   }
 });
 
-test('categories carry the vitrine fields and keep the old ones', () => {
+test('categories carry the vitrine fields', () => {
   assert.deepEqual(categorias.map((c) => c.id), ['classico', 'docinhos', 'bolos', 'zero-acucar', 'kit-festa', 'natal']);
   for (const c of categorias) {
-    for (const campo of ['nome', 'descricao', 'pagina', 'ancora', 'aba', 'titulo']) assert.ok(c[campo], `${c.id}.${campo}`);
+    for (const campo of ['descricao', 'ancora', 'aba', 'titulo']) assert.ok(c[campo], `${c.id}.${campo}`);
+    // fields of the old pages that nothing reads any more
+    for (const campo of ['nome', 'cor', 'corSecundaria', 'icone', 'pagina']) assert.ok(!(campo in c), `${c.id}.${campo}`);
   }
   assert.equal(new Set(categorias.map((c) => c.ancora)).size, categorias.length);
   const comTemporada = categorias.filter((c) => c.temporada);

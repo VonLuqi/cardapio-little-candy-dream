@@ -8,12 +8,7 @@
   "categorias": [
     {
       "id": "classico",
-      "nome": "Cardápio Clássico",
       "descricao": "Delícias especiais para momentos únicos",
-      "cor": "#8b0000",
-      "corSecundaria": "#c9a227",
-      "icone": "fas fa-star",
-      "pagina": "cardapio-classico.html",
       "ancora": "classicos",
       "aba": "Clássicos",
       "titulo": "Clássicos",
@@ -21,48 +16,28 @@
     },
     {
       "id": "docinhos",
-      "nome": "Docinhos Clássicos",
       "descricao": "Para todas as ocasiões",
-      "cor": "#c9a227",
-      "corSecundaria": "#8c7b50",
-      "icone": "fas fa-cookie-bite",
-      "pagina": "cardapio-docinhos-classicos.html",
       "ancora": "docinhos",
       "aba": "Docinhos",
       "titulo": "Docinhos Clássicos"
     },
     {
       "id": "bolos",
-      "nome": "Bolos Artesanais",
       "descricao": "Feitos com carinho, para celebrar a vida",
-      "cor": "#5d4037",
-      "corSecundaria": "#8d6e63",
-      "icone": "fas fa-cake-candles",
-      "pagina": "cardapio-bolos.html",
       "ancora": "bolos",
       "aba": "Bolos",
       "titulo": "Bolos Artesanais"
     },
     {
       "id": "zero-acucar",
-      "nome": "Linha Zero Açúcar",
       "descricao": "O sabor dos nossos doces, sem culpa e com muito amor",
-      "cor": "#1a472a",
-      "corSecundaria": "#a3b18a",
-      "icone": "fas fa-leaf",
-      "pagina": "cardapio-sem-açucar.html",
       "ancora": "zero-acucar",
       "aba": "Zero",
       "titulo": "Linha Zero Açúcar"
     },
     {
       "id": "kit-festa",
-      "nome": "Kit Festa",
       "descricao": "Personalizado para suas comemorações especiais",
-      "cor": "#c9a227",
-      "corSecundaria": "#8c7b50",
-      "icone": "fas fa-gift",
-      "pagina": "cardapio-kit-festa.html",
       "ancora": "kit-festa",
       "aba": "Kit Festa",
       "titulo": "Kit Festa",
@@ -71,12 +46,7 @@
     },
     {
       "id": "natal",
-      "nome": "Cardápio de Natal",
       "descricao": "Doces, Tortas e Memórias Festivas",
-      "cor": "#c23a52",
-      "corSecundaria": "#f2d58a",
-      "icone": "fas fa-snowflake",
-      "pagina": "cardapio-de-natal.html",
       "ancora": "natal",
       "aba": "Natal 2026",
       "titulo": "Natal 2026",
@@ -108,9 +78,7 @@
         "Suculência do morango fresco"
       ],
       "detalhesTitulo": "A Combinação Perfeita",
-      "imagem": null,
       "disponivel": true,
-      "destaque": true,
       "obs": "Pedido mínimo de 5 unidades."
     },
 
@@ -132,9 +100,7 @@
       ],
       "sabores": ["Chocolate ao Leite", "Chocolate Branco"],
       "saboresTitulo": "Cobertura",
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -157,9 +123,7 @@
         "Chocolate ao Leite"
       ],
       "detalhesTitulo": "Opções de Cobertura",
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -185,9 +149,7 @@
         "Formato clássico ou em flores",
         "Feitos artesanalmente com ingredientes selecionados"
       ],
-      "imagem": null,
       "disponivel": true,
-      "destaque": true,
       "obs": "Pedido mínimo de 20 unidades de cada sabor."
     },
 
@@ -210,9 +172,7 @@
         "Coco", "Morango", "Coloridos (qualquer cor)"
       ],
       "saboresTitulo": "Sabores Disponíveis",
-      "imagem": null,
       "disponivel": true,
-      "destaque": false,
       "obs": "Pedido mínimo de 20 unidades de cada sabor."
     },
 
@@ -241,9 +201,7 @@
         "Castanhas trituradas"
       ],
       "detalhesTitulo": "Cobertura",
-      "imagem": null,
       "disponivel": true,
-      "destaque": true,
       "obs": "Pedido mínimo de 20 unidades de cada sabor."
     },
 
@@ -259,9 +217,7 @@
       "preco": 3,
       "precoPor": "unidade",
       "precoMinimo": false,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -276,9 +232,7 @@
       "preco": 3,
       "precoPor": "unidade",
       "precoMinimo": false,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -293,9 +247,7 @@
       "preco": 3,
       "precoPor": "unidade",
       "precoMinimo": false,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -310,9 +262,7 @@
       "preco": 3.5,
       "precoPor": "unidade",
       "precoMinimo": false,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -327,9 +277,7 @@
       "preco": 4.5,
       "precoPor": "unidade",
       "precoMinimo": false,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -344,9 +292,7 @@
       "preco": 4.5,
       "precoPor": "unidade",
       "precoMinimo": false,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -361,9 +307,7 @@
       "preco": 4,
       "precoPor": "unidade",
       "precoMinimo": false,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -378,9 +322,7 @@
       "preco": 3,
       "precoPor": "unidade",
       "precoMinimo": false,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -409,9 +351,7 @@
           "opcoes": ["Limão", "Limão com Chocolate", "Chocolate", "Chocolate Preto e Branco", "Chocolate Branco", "Beijinho", "Maracujá"]
         }
       ],
-      "imagem": null,
-      "disponivel": true,
-      "destaque": true
+      "disponivel": true
     },
 
     {
@@ -426,9 +366,7 @@
       "preco": 35,
       "precoPor": "unidade",
       "precoMinimo": false,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -445,9 +383,7 @@
       "precoMinimo": false,
       "sabores": ["Laranja com Glacê", "Limão com Glacê"],
       "saboresTitulo": "Sabores",
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -462,9 +398,7 @@
       "preco": 45,
       "precoPor": "unidade",
       "precoMinimo": false,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": true
+      "disponivel": true
     },
 
     {
@@ -479,9 +413,7 @@
       "preco": 55,
       "precoPor": "unidade",
       "precoMinimo": false,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -509,9 +441,7 @@
           "opcoes": ["Brigadeiro", "Prestígio", "Floresta Negra", "Floresta Branca", "Morango", "Abacaxi", "Limão", "Ninho com Morango", "Maracujá", "Coco", "Outro"]
         }
       ],
-      "imagem": null,
       "disponivel": true,
-      "destaque": true,
       "obs": "Valor varia conforme recheio, decoração e complexidade. Consulte-nos para orçamento personalizado."
     },
 
@@ -531,9 +461,7 @@
         { "nome": "Mini Cupcake", "fatias": "Recheado e confeitado", "precoLabel": "a partir de R$ 5,00" },
         { "nome": "Cupcake Grande", "fatias": "Recheado e confeitado", "precoLabel": "a partir de R$ 12,00" }
       ],
-      "imagem": null,
       "disponivel": true,
-      "destaque": false,
       "obs": "Valor varia de acordo com o recheio e decoração escolhida."
     },
 
@@ -552,9 +480,7 @@
       "sabores": ["Coco", "Chocolate", "Morango", "Abacaxi", "Doce de Leite", "Limão"],
       "saboresTitulo": "Sabores Disponíveis",
       "saborUnico": true,
-      "imagem": null,
       "disponivel": true,
-      "destaque": true,
       "obs": "Produto pode conter traços de glúten e lactose."
     },
 
@@ -576,9 +502,7 @@
       ],
       "sabores": ["Morango", "Maracujá", "Abacaxi", "Limão"],
       "saboresTitulo": "Sabores Disponíveis",
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -603,9 +527,7 @@
       "saborUnico": true,
       "detalhes": ["Cobertura de Creme", "Cobertura de Merengue"],
       "detalhesTitulo": "Opções de Cobertura",
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -627,9 +549,7 @@
         "Suculência natural do morango fresco"
       ],
       "detalhesTitulo": "O Mesmo Sabor, Zero Açúcar",
-      "imagem": null,
       "disponivel": true,
-      "destaque": true,
       "obs": "Produto pode conter traços de glúten e lactose."
     },
 
@@ -645,9 +565,7 @@
       "preco": 6,
       "precoPor": "unidade",
       "precoMinimo": false,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -662,9 +580,7 @@
       "preco": 7,
       "precoPor": "porção",
       "precoMinimo": false,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -679,9 +595,7 @@
       "preco": 6,
       "precoPor": "unidade",
       "precoMinimo": false,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -696,9 +610,7 @@
       "preco": 4,
       "precoPor": "unidade",
       "precoMinimo": false,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -761,9 +673,7 @@
       },
       "saborUnico": true,
       "nota": "por kg · escolha o sabor",
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -806,9 +716,7 @@
       "saborUnico": true,
       "obs": "Variações com bombom, frutas frescas, castanhas ou geleias têm um acréscimo no valor mínimo de R$ 15,00 (dependendo do tamanho da torta e do item acrescido).",
       "obsDestaque": true,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -824,9 +732,7 @@
       "precoPor": "unidade",
       "precoMinimo": false,
       "nota": "tamanho grande",
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -841,9 +747,7 @@
       "preco": 3.5,
       "precoPor": "unidade",
       "precoMinimo": false,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -858,9 +762,7 @@
       "preco": 80,
       "precoPor": "kg",
       "precoMinimo": false,
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     },
 
     {
@@ -889,9 +791,7 @@
         }
       ],
       "nota": "por kg · simples ou decorado",
-      "imagem": null,
-      "disponivel": true,
-      "destaque": false
+      "disponivel": true
     }
 
   ]
