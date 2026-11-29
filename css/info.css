@@ -241,7 +241,7 @@
   .info-sobre {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: repeat(4, auto) 1fr;
+    grid-template-rows: repeat(5, auto) 1fr;
     align-content: start;
     column-gap: var(--espaco-32);
   }

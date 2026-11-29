@@ -21,6 +21,16 @@ test('footer: anchors, WhatsApp, Instagram and the allergen line from the data',
   assert.ok(rodape.includes(`<p>${dados.meta.observacaoGeral}</p>`));
 });
 
+test('who makes the sweets is on the page, as the owner of the shop', () => {
+  assert.ok(texto.includes('Quem faz os doces é a Vanessa, dona da confeitaria.'));
+  assert.doesNotMatch(texto, /\bm[ãa]e\b|quem faz os doces e desde quando/i);
+});
+
+test('without JavaScript only the "ative o JavaScript" notice shows', () => {
+  assert.match(html, /<noscript><style>\.carregando \{ display: none; \}<\/style><\/noscript>/);
+  assert.match(html, /<p class="aviso carregando" role="status">Carregando o cardápio…<\/p>/);
+});
+
 test('minimum orders written in the text are the ones of the data', () => {
   assert.ok(texto.includes(`mínimo de ${produto('docinhos-tradicionais').pedidoMinimo} unidades de cada sabor`));
   assert.ok(texto.includes(`Morango do Amor: mínimo de ${produto('morango-do-amor').pedidoMinimo} unidades`));
@@ -28,7 +38,7 @@ test('minimum orders written in the text are the ones of the data', () => {
 
 test('facts the owner still has to give stay in brackets', () => {
   for (const pendencia of [
-    '[A completar por vocês: quem faz os doces e desde quando.]',
+    '[A completar por vocês: desde quando.]',
     '[A confirmar por vocês: prazo, área de entrega e formas de pagamento.]',
     '[A confirmar por vocês: Manjar de Coco (tradicional manjar branco cremoso e suave com calda de ameixa), preço e como pedir.]',
   ]) {
