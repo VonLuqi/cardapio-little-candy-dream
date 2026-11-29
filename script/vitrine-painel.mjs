@@ -226,11 +226,12 @@ export function criarPainel({ dialogo, alergenos, bloqueio, aoAdicionar, aoFecha
   dialogo.addEventListener('close', () => { if (dialogo.returnValue !== 'rota') aoFechar(produto); });
 
   return {
-    abrir(novo) {
+    /** `tocado`: kit item to start marked (ignored for a product). */
+    abrir(novo, tocado) {
       if (dialogo.open && novo === produto) return;
       produto = novo;
       vista = produto.itens ? vistaDoKit : vistaDoProduto;
-      escolha = vista.escolhaInicial(produto);
+      escolha = vista.escolhaInicial(produto, tocado);
       dialogo.dataset.cat = produto.categoria;
       titulo.textContent = produto.nome;
       corpo.replaceChildren(...vista.desenhar(produto, escolha));

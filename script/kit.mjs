@@ -28,7 +28,8 @@ export const kitDo = (dados) => ({
   itens: produtosDa(dados, ID_KIT),
 });
 
-export const escolhaDoKit = () => ({ marcados: [], opcoes: {}, quantidade: MINIMO_DE_KITS });
+/** Choice the builder starts with: empty, or with the item whose card was tapped. */
+export const escolhaDoKit = (tocado) => ({ marcados: tocado ? [tocado] : [], opcoes: {}, quantidade: MINIMO_DE_KITS });
 
 const marcados = (kit, escolha) => kit.itens.filter((p) => escolha.marcados.includes(p.id));
 

@@ -293,7 +293,8 @@ function iniciar(dados) {
     if (!botao) return;
     const produto = produtoDoPainel(botao.dataset.id);
     history.pushState({ painel: produto.id }, '', `#p/${produto.id}`);
-    painel.abrir(produto);
+    // a kit item card starts the builder with that item marked ("Montar meu kit" has no card)
+    painel.abrir(produto, botao.closest('.card')?.dataset.id);
   });
 
   /** Opens the panel the address asks for, over the view of its category. */

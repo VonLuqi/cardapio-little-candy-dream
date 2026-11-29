@@ -28,6 +28,13 @@ test('start: nothing marked, one kit, not ready', () => {
   assert.deepEqual(orcarKit(kit, escolhaDoKit()), { itens: 0, porKit: 0, quantidade: 1, total: 0 });
 });
 
+test('tapped card: that item starts marked; the sandwich still asks for its option', () => {
+  assert.deepEqual(escolhaDoKit('kit-suco-caixinha'), { marcados: ['kit-suco-caixinha'], opcoes: {}, quantidade: 1 });
+  assert.equal(pendenciaDoKit(kit, escolhaDoKit('kit-suco-caixinha')), '');
+  assert.equal(orcarKit(kit, escolhaDoKit('kit-salada-frutas')).total, 7);
+  assert.equal(pendenciaDoKit(kit, escolhaDoKit(SANDUICHE)), 'Escolha Sanduíche Natural ou Salgadinho');
+});
+
 test('estimate: all four = 23 per kit; M7 example = 16 per kit, 160 for ten', () => {
   assert.equal(orcarKit(kit, escolha({ marcados: kit.itens.map((p) => p.id) })).porKit, 23);
   assert.deepEqual(orcarKit(kit, exemplo), { itens: 3, porKit: 16, quantidade: 10, total: 160 });

@@ -9,9 +9,11 @@ import { arte, chip, el, grupoDeChips, icone, passo, semQuebra } from './vitrine
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 /** One item of the kit: the checkbox covers the whole row. */
-function linhaDoItem(produto) {
+function linhaDoItem(produto, marcado) {
+  const caixa = el('input', { type: 'checkbox', name: 'kit', value: produto.id });
+  caixa.checked = marcado;
   return el('label', { class: 'kit-item' },
-    el('input', { type: 'checkbox', name: 'kit', value: produto.id }),
+    caixa,
     el('span', { class: 'kit-item-corpo' },
       arte(),
       el('span', { class: 'kit-item-texto' },
@@ -38,14 +40,14 @@ function extrasDoItem(produto) {
 const linhaDoResumo = (classe) => el('p', { class: classe }, el('span', {}), el('strong', {}));
 
 export const vistaDoKit = {
-  escolhaInicial: escolhaDoKit,
+  escolhaInicial: (kit, tocado) => escolhaDoKit(tocado),
   desenhar(kit, escolha) {
     const resumo = el('div', { class: 'kit-total', 'aria-live': 'polite' },
       linhaDoResumo('kit-total-um'), linhaDoResumo('kit-total-todos'));
     resumo.hidden = true;
     return [
       el('p', { class: 'painel-desc' }, kit.regra),
-      ...kit.itens.flatMap((p) => [linhaDoItem(p), ...extrasDoItem(p)]),
+      ...kit.itens.flatMap((p) => [linhaDoItem(p, escolha.marcados.includes(p.id)), ...extrasDoItem(p)]),
       passo('quantidade', 'Quantidade de kits', escolha.quantidade),
       el('p', { class: 'ajuda' }, AVISO_MINIMO),
       resumo,
