@@ -452,6 +452,11 @@
 
 @media (max-width: 1099.98px) {
   /* room so the bar never covers the end of the page or the notice */
+  /* a focused card is scrolled clear of the bar, not left under it */
+  html:has(body.com-sacola) {
+    scroll-padding-bottom: 160px;
+  }
+
   body.com-sacola .rodape {
     padding-bottom: 104px;
   }

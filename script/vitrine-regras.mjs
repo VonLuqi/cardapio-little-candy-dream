@@ -21,6 +21,29 @@ export function hojeISO(agora, busca = '') {
   }).format(agora);
 }
 
+/** The live site. Its visitors never choose the date. */
+const SITE_NO_AR = 'cardapio-little-candy.vercel.app';
+
+/**
+ * The part of the address allowed to set `?hoje=`: it is a testing aid, honoured only on this machine
+ * and on Vercel preview hosts.
+ */
+export function buscaDeTeste(host, busca) {
+  const deTeste = host === 'localhost' || host === '127.0.0.1' || (host.endsWith('.vercel.app') && host !== SITE_NO_AR);
+  return deTeste ? busca : '';
+}
+
+/**
+ * What an address "#p/<id>" asks to open: { id, tocado }, or null for other anchors. "cake-pop" is the
+ * old link of the Popcake; the old pages of the kit items open the builder with that item marked.
+ */
+export function painelDoEndereco(hash, produtos) {
+  if (!hash.startsWith('#p/')) return null;
+  const pedido = hash.slice(3);
+  const id = pedido === 'cake-pop' ? 'popcake' : pedido;
+  return produtos.some((p) => p.id === id && p.categoria === 'kit-festa') ? { id: 'kit-festa', tocado: id } : { id };
+}
+
 /** `temporada` = { visivelDe, abreDe, ate }, all inclusive ISO dates. */
 export function situacaoTemporada(temporada, hoje) {
   const visivel = hoje >= temporada.visivelDe && hoje <= temporada.ate;

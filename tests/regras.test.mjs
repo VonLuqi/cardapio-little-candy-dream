@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  abaInicial, abasDoDia, formatarBRL, gruposPorSubcategoria, hojeISO, notaDoCartao, precoDoCartao, produtosDa,
-  situacaoTemporada, valorDoRotulo,
+  abaInicial, abasDoDia, buscaDeTeste, formatarBRL, gruposPorSubcategoria, hojeISO, notaDoCartao, painelDoEndereco,
+  precoDoCartao, produtosDa, situacaoTemporada, valorDoRotulo,
 } from '../script/vitrine-regras.mjs';
 
 const dados = JSON.parse(readFileSync(new URL('../data/produtos.json', import.meta.url), 'utf8'));
@@ -34,6 +34,31 @@ test('tab order: Natal first only in season, Kit Festa last', () => {
   assert.deepEqual(abas('2026-11-01').map((c) => c.aba), ['Natal 2026', ...REGULARES]);
   assert.deepEqual(abas('2026-12-05').map((c) => c.aba), ['Natal 2026', ...REGULARES]);
   assert.deepEqual(abas('2026-12-26').map((c) => c.aba), REGULARES);
+});
+
+test('?hoje= works only on this machine and on Vercel previews', () => {
+  const busca = '?hoje=2026-12-05';
+  for (const host of ['localhost', '127.0.0.1', 'cardapio-little-candy-git-f2-base-x.vercel.app', 'cardapio-little-candy-abc123.vercel.app']) {
+    assert.equal(buscaDeTeste(host, busca), busca, host);
+  }
+  for (const host of [
+    'cardapio-little-candy.vercel.app', 'littlecandy.com.br', 'vercel.app', 'x.vercel.app.example', 'localhost.example',
+    '192.168.0.10', '', 'cardapio-little-candy.vercel.app.',
+  ]) {
+    assert.equal(buscaDeTeste(host, busca), '', host);
+  }
+  const agora = new Date('2026-11-29T15:00:00Z');
+  assert.equal(hojeISO(agora, buscaDeTeste('cardapio-little-candy.vercel.app', busca)), '2026-11-29');
+});
+
+test('panel addresses: products, the old Popcake link, old kit item links, anything else', () => {
+  const pedido = (hash) => painelDoEndereco(hash, dados.produtos);
+  assert.deepEqual(pedido('#p/bombons'), { id: 'bombons' });
+  assert.deepEqual(pedido('#p/cake-pop'), { id: 'popcake' });
+  assert.deepEqual(pedido('#p/kit-festa'), { id: 'kit-festa' });
+  assert.deepEqual(pedido('#p/kit-suco-caixinha'), { id: 'kit-festa', tocado: 'kit-suco-caixinha' });
+  assert.deepEqual(pedido('#p/nada'), { id: 'nada' });
+  for (const hash of ['', '#', '#bolos', '#sacola', '#sobre']) assert.equal(pedido(hash), null, hash);
 });
 
 test('opening tab', () => {
