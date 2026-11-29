@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="css/tokens.css" />
     <link rel="stylesheet" href="css/vitrine.css" />
     <link rel="stylesheet" href="css/painel.css" />
+    <link rel="stylesheet" href="css/sacola.css" />
     <script type="module" src="script/vitrine.mjs"></script>
   </head>
   <body data-vista="catalogo">
@@ -67,7 +68,17 @@
           </noscript>
         </main>
       </div>
+
+      <!-- desktop: the bag lives here; on smaller screens it moves into the sheet below -->
+      <aside class="sacola-lateral" aria-labelledby="sacola-titulo"></aside>
     </div>
+
+    <button type="button" class="sacola-barra" aria-haspopup="dialog" hidden>
+      <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/icons.svg#sacola" /></svg>
+      <span class="sacola-barra-itens"></span>
+      <strong class="sacola-barra-total"></strong>
+      <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/icons.svg#seta" /></svg>
+    </button>
 
     <dialog class="painel" aria-labelledby="painel-titulo">
       <div class="arte painel-arte-lado" aria-hidden="true"></div>
@@ -94,6 +105,59 @@
           </p>
           <p class="painel-erro" role="alert" hidden>Não foi possível salvar na sacola neste navegador.</p>
           <button type="button" class="botao"></button>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog class="painel folha-sacola" aria-labelledby="sacola-titulo">
+      <div class="painel-lado sacola">
+        <span class="painel-alca" aria-hidden="true"></span>
+        <header class="painel-topo">
+          <h2 id="sacola-titulo" tabindex="-1">Sua sacola</h2>
+          <button type="button" class="redondo painel-fechar" aria-label="Fechar a sacola">
+            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/icons.svg#fechar" /></svg>
+          </button>
+        </header>
+        <div class="painel-corpo">
+          <div class="sacola-vazia">
+            <svg width="48" height="48" aria-hidden="true" focusable="false"><use href="assets/icons.svg#sacola" /></svg>
+            <p><strong>Sua sacola está vazia.</strong></p>
+            <p>Escolha um produto para começar o pedido.</p>
+          </div>
+          <ul class="sacola-itens" role="list" data-com-itens></ul>
+          <div class="sacola-avisos" data-com-itens></div>
+          <p class="sacola-total" aria-live="polite" data-com-itens><span>Total</span> <strong></strong></p>
+          <form class="sacola-dados" novalidate data-com-itens>
+            <label class="entrada">
+              <span>Seu nome (opcional)</span>
+              <input type="text" name="nome" autocomplete="name" maxlength="60" placeholder="Nome para o pedido" />
+            </label>
+            <label class="entrada">
+              <span>Para quando? (opcional)</span>
+              <input type="date" name="data" />
+              <small class="sacola-data-aviso" hidden>Data no passado: não vai na mensagem.</small>
+            </label>
+            <fieldset class="campo">
+              <legend>Retirada ou entrega (opcional)</legend>
+              <div class="opcoes">
+                <label><input type="radio" name="entrega" value="Retirada" /><span>Retirada</span></label>
+                <label><input type="radio" name="entrega" value="Entrega" /><span>Entrega</span></label>
+              </div>
+            </fieldset>
+            <label class="entrada">
+              <span>Observações (opcional)</span>
+              <textarea name="obs" rows="3" maxlength="500" placeholder="Ex: sem amendoim, embrulho especial, endereço de entrega…"></textarea>
+            </label>
+          </form>
+          <button type="button" class="link sacola-limpar" data-com-itens>Esvaziar sacola</button>
+        </div>
+        <footer class="painel-rodape" data-com-itens>
+          <p class="painel-erro" role="alert" hidden>Não foi possível salvar na sacola neste navegador.</p>
+          <button type="button" class="botao sacola-enviar">
+            <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons.svg#conversa" /></svg>
+            <span>Enviar pedido pelo WhatsApp</span>
+          </button>
+          <p class="sacola-legenda">Abre o WhatsApp com o pedido<span class="sacola-legenda-valor"></span> já escrito.</p>
         </footer>
       </div>
     </dialog>

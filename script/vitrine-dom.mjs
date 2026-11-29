@@ -1,4 +1,4 @@
-/** Small DOM helpers shared by the menu and the product panel. */
+/** Small DOM helpers shared by the menu, the panel and the bag. */
 
 /** Element with attributes and children. Text children are never parsed as HTML. */
 export function el(tag, atributos = {}, ...filhos) {
@@ -21,6 +21,54 @@ export function icone(nome, tamanho = 20) {
   uso.setAttribute('href', `assets/icons.svg#${nome}`);
   svg.append(uso);
   return svg;
+}
+
+/** Radio or checkbox drawn as a chip. */
+export function chip(tipo, nome, valor, rotulo, dados = {}) {
+  const entrada = el('input', { type: tipo, name: nome, value: valor });
+  for (const [chave, v] of Object.entries(dados)) entrada.dataset[chave] = v;
+  return el('label', { class: 'chip' }, entrada,
+    el('span', { class: 'chip-corpo' }, icone('check', 16), el('span', { class: 'chip-texto' }, semQuebra(rotulo))));
+}
+
+export function grupoDeChips(titulo, ajuda, chips) {
+  const campo = el('fieldset', { class: 'campo' }, el('legend', {}, titulo));
+  if (ajuda) campo.append(el('p', { class: 'ajuda' }, ajuda));
+  campo.append(el('div', { class: 'chips' }, ...chips));
+  return campo;
+}
+
+/** Quantity stepper; the buttons carry `data-alvo` and `data-sentido` (-1 or 1). */
+export function passo(alvo, rotulo, valor) {
+  const botao = (sentido, nomeDoIcone, verbo) => el('button', {
+    type: 'button', class: 'redondo', 'data-alvo': alvo, 'data-sentido': sentido, 'aria-label': `${verbo} ${rotulo}`,
+  }, icone(nomeDoIcone));
+  return el('div', { class: 'passo', 'data-linha': alvo },
+    el('span', { class: 'passo-rotulo' }, rotulo),
+    botao(-1, 'menos', 'Diminuir'),
+    el('output', { 'aria-label': rotulo }, String(valor)),
+    botao(1, 'mais', 'Aumentar'));
+}
+
+/** Behaviour shared by the modal sheets: close button, veil click and a Tab key that stays inside. */
+export function ligarDialogo(dialogo) {
+  dialogo.querySelector('.painel-fechar').addEventListener('click', () => dialogo.close());
+
+  // the modal dialog already blocks the page; this also keeps Tab from leaving for the browser bar
+  dialogo.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const alvos = [...dialogo.querySelectorAll('button:not(:disabled), input, textarea, summary')]
+      .filter((no) => no.getClientRects().length);
+    const [primeiro, ultimo] = [alvos[0], alvos.at(-1)];
+    if (document.activeElement !== (e.shiftKey ? primeiro : ultimo)) return;
+    e.preventDefault();
+    (e.shiftKey ? ultimo : primeiro).focus();
+  });
+
+  // a click on the veil targets the dialog itself; ignore drags that started inside the panel
+  let comecouNoVeu = false;
+  dialogo.addEventListener('pointerdown', (e) => { comecouNoVeu = e.target === dialogo; });
+  dialogo.addEventListener('click', (e) => { if (comecouNoVeu && e.target === dialogo) dialogo.close(); });
 }
 
 /** Placeholder for the watercolor art of a later phase. */

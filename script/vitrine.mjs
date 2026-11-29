@@ -2,14 +2,18 @@
  * Single-page menu: renders tabs, sections and cards from data/produtos.json.
  * Regular categories form one scrolling catalog (tabs are anchors); a seasonal
  * category (Natal) is its own view, with the night sky as header.
- * #p/<id> opens the product panel over the page; the search filters the visible categories.
+ * #p/<id> opens the product panel (or the kit builder) over the page; #sacola opens the bag sheet on
+ * small screens; the search filters the visible categories.
  */
 import {
   abaInicial, abasDoDia, buscar, formatarBRL, gruposPorSubcategoria, hojeISO,
   normalizar, notaDoCartao, precoDoCartao, produtosDa,
 } from './vitrine-regras.mjs';
 import { criarPainel } from './vitrine-painel.mjs';
+import { criarSacola } from './sacola-painel.mjs';
 import { guardarNaSacola } from './sacola.mjs';
+import { ID_KIT, kitDo } from './kit.mjs';
+import { bloqueioDaTemporada } from './pedido.mjs';
 import { arte, el, semQuebra } from './vitrine-dom.mjs';
 
 const barra = document.querySelector('.abas');
@@ -19,8 +23,8 @@ const formulario = document.querySelector('.busca');
 const campo = formulario.querySelector('input');
 const botaoLimpar = formulario.querySelector('.busca-limpar');
 
-/** Kit items are chosen in the kit builder (later phase), not one by one. */
-const temPainel = (produto) => produto.categoria !== 'kit-festa';
+/** Kit items are not sold one by one: their cards open the kit builder. */
+const idDoPainel = (produto) => (produto.categoria === ID_KIT ? ID_KIT : produto.id);
 
 /** "#p/popcake" -> "popcake"; null for other anchors. "cake-pop" is the old link of the Popcake. */
 function idNoEndereco(hash) {
@@ -30,9 +34,9 @@ function idNoEndereco(hash) {
 }
 
 function cartao(produto, { titulo = 'h3', classe = '', nota = notaDoCartao(produto) } = {}) {
-  const nome = temPainel(produto)
-    ? el('button', { type: 'button', class: 'abrir', 'aria-haspopup': 'dialog', 'data-id': produto.id }, produto.nome)
-    : produto.nome;
+  const nome = el('button', {
+    type: 'button', class: 'abrir', 'aria-haspopup': 'dialog', 'data-id': idDoPainel(produto),
+  }, produto.nome);
   const texto = el('div', { class: 'texto' },
     el(titulo, { class: 'nome' }, nome),
     el('p', { class: 'desc' }, produto.descricaoCurta),
@@ -71,6 +75,7 @@ function secaoKit(categoria, produtos) {
     el('p', { class: 'regra' }, categoria.regra),
     el('p', { class: 'itens' }, produtos.map((p) => p.nome).join(' · ')),
     el('p', { class: 'preco' }, semQuebra(`Com os ${produtos.length} itens: ${formatarBRL(total)} por kit`)),
+    el('button', { type: 'button', class: 'botao montar-kit', 'aria-haspopup': 'dialog', 'data-id': ID_KIT }, 'Montar meu kit'),
   );
   const cartoes = produtos.map((p) => cartao(p, { titulo: 'h4', nota: '' }));
   return [
@@ -237,17 +242,39 @@ function iniciar(dados) {
   // ---------- product panel ----------
   const categoriaDe = (produto) => abas.find((c) => c.id === produto.categoria);
 
-  /** Product that can open a panel today (hidden season and kit items cannot). */
-  const produtoDoPainel = (id) => dados.produtos.find(
-    (p) => p.id === id && p.disponivel !== false && temPainel(p) && categoriaDe(p),
-  );
+  const kit = kitDo(dados);
+
+  /** What can open a panel today: the kit builder, or a product of a visible category. */
+  const produtoDoPainel = (id) => (id === ID_KIT ? kit : dados.produtos.find(
+    (p) => p.id === id && p.disponivel !== false && p.categoria !== ID_KIT && categoriaDe(p),
+  ));
+
+  const hojeAgora = () => hojeISO(new Date(), location.search);
+
+  const sacola = criarSacola({
+    dados,
+    hoje: hojeAgora,
+    aoFechar() {
+      if (history.state?.sacola) history.back();
+      else history.replaceState(null, '', `${location.search}#${atual.ancora}`);
+    },
+  });
+
+  document.querySelector('.sacola-barra').addEventListener('click', () => {
+    history.pushState({ sacola: true }, '', '#sacola');
+    sacola.abrir();
+  });
 
   const painel = criarPainel({
     dialogo: document.querySelector('.painel'),
     alergenos: dados.meta.observacaoGeral,
+    bloqueio: (produto) => bloqueioDaTemporada(dados.categorias, produto, hojeAgora()),
     aoAdicionar(item) {
       const salvo = guardarNaSacola(item);
-      if (salvo) avisar(`Adicionado à sacola: ${item.nome}.`);
+      if (salvo) {
+        sacola.atualizar();
+        avisar(`Adicionado à sacola: ${item.nome}.`);
+      }
       return salvo;
     },
     aoFechar(produto) {
@@ -257,12 +284,12 @@ function iniciar(dados) {
         return;
       }
       history.replaceState(null, '', `${location.search}#${categoriaDe(produto).ancora}`);
-      vitrine.querySelector(`.secao:not([hidden]) .abrir[data-id="${produto.id}"]`)?.focus({ preventScroll: true });
+      vitrine.querySelector(`.secao:not([hidden]) button[data-id="${produto.id}"]`)?.focus({ preventScroll: true });
     },
   });
 
   vitrine.addEventListener('click', (e) => {
-    const botao = e.target.closest('.abrir');
+    const botao = e.target.closest('button[data-id]');
     if (!botao) return;
     const produto = produtoDoPainel(botao.dataset.id);
     history.pushState({ painel: produto.id }, '', `#p/${produto.id}`);
@@ -287,14 +314,22 @@ function iniciar(dados) {
 
   window.addEventListener('scroll', acompanharRolagem, { passive: true });
   window.addEventListener('hashchange', ({ oldURL }) => {
+    if (location.hash === '#sacola') {
+      painel.fechar();
+      // on desktop the bag is already on screen: keep the address of the view
+      if (!sacola.abrir()) history.replaceState(null, '', `${location.search}#${atual.ancora}`);
+      return;
+    }
+    sacola.fechar();
     const id = idNoEndereco(location.hash);
     if (id !== null) {
       abrirDoEndereco(id);
       return;
     }
     painel.fechar();
-    // leaving a panel (back button): the page behind stays exactly where it was
-    if (idNoEndereco(new URL(oldURL).hash) !== null) return;
+    // leaving a panel or the bag (back button): the page behind stays exactly where it was
+    const anterior = new URL(oldURL).hash;
+    if (anterior === '#sacola' || idNoEndereco(anterior) !== null) return;
     // unknown anchors (skip link, hidden season) keep the current view
     const pedida = abas.find((c) => `#${c.ancora}` === location.hash);
     if (pedida) irPara(pedida);
@@ -308,6 +343,10 @@ function iniciar(dados) {
     const primeira = abaInicial(abas, location.hash, hoje);
     if (location.hash === `#${primeira.ancora}`) irPara(primeira);
     else mostrar(primeira);
+    // direct link to the bag: on desktop it is already on screen
+    if (location.hash === '#sacola' && !sacola.abrir()) {
+      history.replaceState(null, '', `${location.search}#${primeira.ancora}`);
+    }
   }
   formulario.hidden = false;
 }

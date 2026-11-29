@@ -1,0 +1,514 @@
+/* Bag (M3 sheet, D3/D4 column), bag bar (M1) and Kit Festa builder (M6, M7). */
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- bag bar (small screens, only with items) ---------- */
+.sacola-barra {
+  position: fixed;
+  right: var(--espaco-16);
+  bottom: calc(var(--espaco-16) + env(safe-area-inset-bottom));
+  left: var(--espaco-16);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-12);
+  max-width: 560px;
+  min-height: 56px;
+  margin: 0 auto;
+  padding: var(--espaco-8) var(--espaco-24);
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: var(--cacau);
+  color: var(--creme);
+  box-shadow: 0 8px 22px #3b2a2447;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sacola-barra svg {
+  flex: none;
+}
+
+.sacola-barra-itens {
+  flex: 1;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sacola-barra-total {
+  font-size: var(--texto-16);
+  text-align: right;
+}
+
+.sacola-barra:active {
+  scale: 0.98;
+}
+
+/* ---------- bag block ---------- */
+.sacola .painel-corpo {
+  gap: var(--espaco-12);
+}
+
+.sacola .painel-topo h2:focus {
+  outline: none;
+}
+
+.sacola-vazia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-8);
+  padding: var(--espaco-32) var(--espaco-8) var(--espaco-48);
+  color: var(--cacau-2);
+  font-size: var(--texto-14);
+  text-align: center;
+}
+
+.sacola-vazia strong {
+  color: var(--cacau);
+  font-size: var(--texto-16);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--espaco-12);
+  padding: var(--espaco-12) 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.item:first-child {
+  padding-top: 0;
+}
+
+.item .arte {
+  width: 56px;
+  aspect-ratio: 1;
+}
+
+.item-texto {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.item-texto h3 {
+  font-size: var(--texto-15);
+}
+
+.item-texto p {
+  color: var(--cacau-2);
+  font-size: var(--texto-13);
+}
+
+.item-lado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.item-lado .preco {
+  font-size: var(--texto-15);
+  white-space: nowrap;
+}
+
+.item-lado .preco small {
+  display: block;
+  color: var(--cacau-2);
+  font-size: var(--texto-12);
+  font-weight: 500;
+}
+
+.item .link {
+  position: relative;
+}
+
+.item-lado .link {
+  min-width: var(--alvo-toque);
+  padding: 0 0 0 var(--espaco-12);
+  text-align: right;
+}
+
+.item.bloqueado .preco {
+  color: var(--cacau-2);
+  text-decoration: line-through;
+}
+
+.item-editor,
+.item-bloqueio {
+  grid-column: 1 / -1;
+}
+
+.item-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  margin-top: var(--espaco-8);
+}
+
+.item-editor .link {
+  align-self: flex-start;
+  padding: 0;
+}
+
+.item-bloqueio {
+  display: flex;
+  gap: var(--espaco-8);
+  margin-top: var(--espaco-8);
+  padding: var(--espaco-8) var(--espaco-12);
+  border: 1px solid var(--morango);
+  border-radius: var(--raio-10);
+  font-size: var(--texto-13);
+  font-weight: 600;
+}
+
+.item-bloqueio svg {
+  flex: none;
+}
+
+.sacola-avisos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+}
+
+.sacola-avisos:empty {
+  display: none;
+}
+
+.sacola-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-8);
+  font-size: var(--texto-18);
+  font-weight: 700;
+}
+
+.sacola-total strong {
+  color: var(--caramelo);
+  font-size: var(--texto-20);
+}
+
+/* ---------- optional order data ---------- */
+.sacola-dados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-12);
+}
+
+.entrada {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-8);
+}
+
+.entrada > span {
+  font-size: var(--texto-14);
+  font-weight: 700;
+}
+
+.entrada :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--contorno);
+  border-radius: var(--raio-12);
+  background: var(--papel);
+  color: var(--cacau);
+  font: inherit;
+  font-size: var(--texto-16);
+}
+
+.entrada textarea {
+  padding-block: var(--espaco-12);
+  resize: vertical;
+}
+
+.entrada ::placeholder {
+  color: var(--cacau-2);
+}
+
+.entrada small {
+  color: var(--vinho);
+  font-size: var(--texto-13);
+  font-weight: 600;
+}
+
+.sacola-dados .campo legend {
+  padding-top: 0;
+  font-size: var(--texto-14);
+}
+
+.opcoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border: 1px solid var(--contorno);
+  border-radius: var(--raio-pilula);
+}
+
+.opcoes label {
+  position: relative;
+}
+
+/* the native radio covers its half: clicks, keyboard and screen readers come for free */
+.opcoes input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.opcoes span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--alvo-toque);
+  border-radius: var(--raio-pilula);
+  font-weight: 500;
+}
+
+.opcoes input:checked + span {
+  background: var(--vinho);
+  color: var(--papel);
+  font-weight: 700;
+}
+
+.opcoes input:focus-visible + span {
+  outline: 3px solid var(--cacau);
+  outline-offset: 1px;
+}
+
+.sacola-limpar {
+  align-self: center;
+}
+
+.sacola-enviar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-8);
+}
+
+.sacola-enviar svg {
+  flex: none;
+}
+
+.sacola-legenda {
+  color: var(--cacau-2);
+  font-size: var(--texto-13);
+  text-align: center;
+}
+
+/* ---------- Kit Festa ---------- */
+.montar-kit {
+  width: 100%;
+}
+
+.kit-item {
+  position: relative;
+  display: block;
+}
+
+.kit-item input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.kit-item-corpo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-12);
+  min-height: 74px;
+  padding: 11px;
+  border: 1px solid var(--contorno);
+  border-radius: var(--raio-16);
+}
+
+.kit-item-corpo .arte {
+  width: 52px;
+  aspect-ratio: 1;
+}
+
+.kit-item-texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.kit-item-nome {
+  font-weight: 600;
+}
+
+.kit-item-texto .preco {
+  font-size: var(--texto-14);
+}
+
+.kit-marca {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--contorno);
+  border-radius: 6px;
+  color: var(--papel);
+}
+
+.kit-marca svg {
+  visibility: hidden;
+}
+
+.kit-item input:checked + .kit-item-corpo {
+  padding: 10px;
+  border: 2px solid var(--vinho);
+  background: var(--tinta-suave);
+}
+
+.kit-item input:checked + .kit-item-corpo .kit-marca {
+  border-color: var(--vinho);
+  background: var(--vinho);
+}
+
+.kit-item input:checked + .kit-item-corpo .kit-marca svg {
+  visibility: visible;
+}
+
+.kit-item input:focus-visible + .kit-item-corpo {
+  outline: 3px solid var(--cacau);
+  outline-offset: 2px;
+}
+
+.kit-total {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+  padding: var(--espaco-12);
+  border-radius: var(--raio-12);
+  background: var(--tinta-suave);
+}
+
+.kit-total p {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espaco-8);
+  font-size: var(--texto-14);
+}
+
+.kit-total strong {
+  white-space: nowrap;
+}
+
+.kit-total .kit-total-todos {
+  font-size: var(--texto-16);
+  font-weight: 700;
+}
+
+@media (min-width: 700px) {
+  /* text on the left, button on the right (D4) */
+  .secao .kit-resumo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 38%);
+    column-gap: var(--espaco-32);
+  }
+
+  .kit-resumo > * {
+    grid-column: 1;
+  }
+
+  .kit-resumo > .montar-kit {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: center;
+  }
+}
+
+/* ---------- small screens: bar and sheet ---------- */
+.sacola-lateral {
+  display: none;
+}
+
+@media (max-width: 1099.98px) {
+  /* room so the bar never covers the end of the page or the notice */
+  body.com-sacola #vitrine {
+    padding-bottom: 104px;
+  }
+
+  body.com-sacola .aviso-sacola {
+    bottom: 88px;
+  }
+}
+
+/* ---------- desktop: side column, always on screen ---------- */
+@media (min-width: 1100px) {
+  .sacola-barra {
+    display: none;
+  }
+
+  .sacola-lateral {
+    position: sticky;
+    top: var(--espaco-24);
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    max-height: calc(100dvh - 2 * var(--espaco-24));
+    overflow: hidden;
+    background: var(--papel);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-24);
+  }
+
+  .sacola-lateral :is(.painel-alca, .painel-fechar) {
+    display: none;
+  }
+
+  .sacola-lateral .painel-topo {
+    padding-top: 20px;
+    padding-bottom: var(--espaco-12);
+  }
+
+  .sacola-lateral .painel-topo h2 {
+    font-size: var(--texto-22);
+  }
+
+  /* the page keeps scrolling when the pointer is over a bag that has nothing to scroll */
+  .sacola-lateral .painel-corpo {
+    overscroll-behavior: auto;
+  }
+
+  .sacola-lateral .painel-rodape {
+    padding: var(--espaco-12) var(--espaco-16) var(--espaco-16);
+  }
+
+  .sacola-lateral .sacola-legenda-valor {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sacola-barra:active {
+    scale: none;
+  }
+}

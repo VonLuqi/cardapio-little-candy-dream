@@ -1,12 +1,14 @@
 /**
  * Product panel: bottom sheet on small screens, centred dialog on desktop (native <dialog>, which
- * brings the focus trap, Esc and the veil). The caller owns the address and history.
+ * brings the focus trap, Esc and the veil). It shows one product or the Kit Festa builder.
+ * The caller owns the address and history.
  */
 import {
   distribuiPorSabor, escolhaInicial, escolhaPendente, formatarBRL, orcar, PASSO_SABOR,
 } from './vitrine-regras.mjs';
 import { montarItem } from './sacola.mjs';
-import { arte, el, icone, semQuebra } from './vitrine-dom.mjs';
+import { vistaDoKit } from './kit-painel.mjs';
+import { arte, chip, el, grupoDeChips, ligarDialogo, passo, semQuebra } from './vitrine-dom.mjs';
 
 const nomeDaUnidade = (precoPor) => (precoPor === 'kg' ? 'kg' : precoPor === 'porção' ? 'porção' : 'unidade');
 
@@ -24,32 +26,6 @@ function linhaDePreco(produto) {
   if (produto.tamanhos?.length) return '';
   const prefixo = produto.precoMinimo ? 'a partir de ' : '';
   return `${prefixo}${produto.precoLabel} por ${nomeDaUnidade(produto.precoPor)}`;
-}
-
-/** Radio or checkbox drawn as a chip. */
-function chip(tipo, nome, valor, rotulo, dados = {}) {
-  const entrada = el('input', { type: tipo, name: nome, value: valor });
-  for (const [chave, v] of Object.entries(dados)) entrada.dataset[chave] = v;
-  return el('label', { class: 'chip' }, entrada,
-    el('span', { class: 'chip-corpo' }, icone('check', 16), el('span', { class: 'chip-texto' }, semQuebra(rotulo))));
-}
-
-function grupoDeChips(titulo, ajuda, chips) {
-  const campo = el('fieldset', { class: 'campo' }, el('legend', {}, titulo));
-  if (ajuda) campo.append(el('p', { class: 'ajuda' }, ajuda));
-  campo.append(el('div', { class: 'chips' }, ...chips));
-  return campo;
-}
-
-function passo(alvo, rotulo, valor) {
-  const botao = (sentido, nomeDoIcone, verbo) => el('button', {
-    type: 'button', class: 'redondo', 'data-alvo': alvo, 'data-sentido': sentido, 'aria-label': `${verbo} ${rotulo}`,
-  }, icone(nomeDoIcone));
-  return el('div', { class: 'passo', 'data-linha': alvo },
-    el('span', { class: 'passo-rotulo' }, rotulo),
-    botao(-1, 'menos', 'Diminuir'),
-    el('output', { 'aria-label': rotulo }, String(valor)),
-    botao(1, 'mais', 'Aumentar'));
 }
 
 /** Choice controls of one product, in the order the customer decides them. */
@@ -121,24 +97,40 @@ function sobre(produto) {
   return partes.length ? el('details', { class: 'sobre' }, el('summary', {}, 'Mais sobre este produto'), ...partes) : '';
 }
 
-/**
- * @param dialogo      the <dialog class="painel"> of the page
- * @param alergenos    general allergen notice
- * @param aoAdicionar  (item, produto) => boolean, false keeps the panel open with an error
- * @param aoFechar     called when the customer closed the panel (X, Esc, veil, after adding)
- */
-export function criarPainel({ dialogo, alergenos, aoAdicionar, aoFechar }) {
-  const titulo = dialogo.querySelector('#painel-titulo');
-  const corpo = dialogo.querySelector('.painel-corpo');
-  const avisoCento = dialogo.querySelector('.aviso-cento');
-  const avisoErro = dialogo.querySelector('.painel-erro');
-  const botao = dialogo.querySelector('.botao');
-  dialogo.querySelector('.alergenos span').textContent = alergenos;
-
-  let produto = null;
-  let escolha = null;
-
-  function atualizar() {
+/** What the panel does with a product; kit-painel.mjs has the same shape for the Kit Festa. */
+const vistaDoProduto = {
+  escolhaInicial,
+  desenhar(produto, escolha) {
+    const preco = linhaDePreco(produto);
+    return [
+      arte('painel-arte-corpo'),
+      el('p', { class: 'painel-desc' }, produto.descricaoCurta),
+      ...(produto.obs ? [el('p', { class: produto.obsDestaque ? 'painel-obs destaque' : 'painel-obs' }, semQuebra(produto.obs))] : []),
+      ...(preco ? [el('p', { class: 'preco' }, semQuebra(preco))] : []),
+      ...controles(produto, escolha),
+      sobre(produto),
+    ];
+  },
+  /** Applies a changed control to the choice; false when the control is not part of it. */
+  mudar(escolha, target, corpo) {
+    const { name, value, checked } = target;
+    if (name === 'tamanho') escolha.tamanho = Number(value);
+    else if (name === 'distribuicao') {
+      if (checked) escolha.distribuicao[value] = PASSO_SABOR;
+      else delete escolha.distribuicao[value];
+    } else if (name === 'sabor') {
+      escolha.sabores = [...corpo.querySelectorAll('input[name="sabor"]:checked')].map((i) => i.value);
+    } else if (name.startsWith('sub-')) escolha.subOpcoes[target.dataset.sabor] = value;
+    else if (name.startsWith('grupo-')) escolha.grupos[target.dataset.grupo].opcao = value;
+    else if (target.classList.contains('outro')) escolha.grupos[target.dataset.grupo].texto = value;
+    else return false;
+    return true;
+  },
+  passo(produto, escolha, alvo, sentido) {
+    if (distribuiPorSabor(produto)) escolha.distribuicao[alvo] += sentido * PASSO_SABOR;
+    else escolha.quantidade += sentido;
+  },
+  atualizar(corpo, produto, escolha) {
     for (const entrada of corpo.querySelectorAll('input[name="distribuicao"]')) {
       const quantidade = escolha.distribuicao[entrada.value];
       entrada.checked = Boolean(quantidade);
@@ -164,71 +156,71 @@ export function criarPainel({ dialogo, alergenos, aoAdicionar, aoFechar }) {
     for (const outro of corpo.querySelectorAll('.outro')) outro.hidden = escolha.grupos[outro.dataset.grupo].opcao !== 'Outro';
 
     const { quantidade, total, semCento, centoAplicado } = orcar(produto, escolha);
-    avisoCento.hidden = !centoAplicado;
-    if (centoAplicado) {
-      avisoCento.querySelector('span').textContent =
-        semQuebra(`${quantidade} unidades por ${formatarBRL(total)} em vez de ${formatarBRL(semCento)}`);
-    }
+    return {
+      rotulo: textoDoBotao(produto, escolha),
+      cento: centoAplicado
+        ? semQuebra(`${quantidade} unidades por ${formatarBRL(total)} em vez de ${formatarBRL(semCento)}`) : '',
+    };
+  },
+  pendencia: escolhaPendente,
+  item: montarItem,
+};
 
-    const pendente = escolhaPendente(produto, escolha);
-    botao.disabled = Boolean(pendente);
-    botao.textContent = pendente || textoDoBotao(produto, escolha);
+/**
+ * @param dialogo      the <dialog class="painel"> of the page
+ * @param alergenos    general allergen notice
+ * @param bloqueio     (produto) => why it cannot be ordered today, or ''
+ * @param aoAdicionar  (item, produto) => boolean, false keeps the panel open with an error
+ * @param aoFechar     called when the customer closed the panel (X, Esc, veil, after adding)
+ */
+export function criarPainel({ dialogo, alergenos, bloqueio, aoAdicionar, aoFechar }) {
+  const titulo = dialogo.querySelector('#painel-titulo');
+  const corpo = dialogo.querySelector('.painel-corpo');
+  const avisoCento = dialogo.querySelector('.aviso-cento');
+  const avisoErro = dialogo.querySelector('.painel-erro');
+  const botao = dialogo.querySelector('.botao');
+  dialogo.querySelector('.alergenos span').textContent = alergenos;
+
+  let produto = null;
+  let escolha = null;
+  let vista = null;
+
+  function atualizar() {
+    const { rotulo, cento = '' } = vista.atualizar(corpo, produto, escolha);
+    avisoCento.hidden = !cento;
+    avisoCento.querySelector('span').textContent = cento;
+    const motivo = bloqueio(produto) || vista.pendencia(produto, escolha);
+    botao.disabled = Boolean(motivo);
+    botao.textContent = motivo || rotulo;
     avisoErro.hidden = true;
   }
 
+  // text fields report while typing ("input"); radios and checkboxes report "change"
   corpo.addEventListener('change', ({ target }) => {
-    const { name, value, checked } = target;
-    if (name === 'tamanho') escolha.tamanho = Number(value);
-    else if (name === 'distribuicao') {
-      if (checked) escolha.distribuicao[value] = PASSO_SABOR;
-      else delete escolha.distribuicao[value];
-    } else if (name === 'sabor') {
-      escolha.sabores = [...corpo.querySelectorAll('input[name="sabor"]:checked')].map((i) => i.value);
-    } else if (name.startsWith('sub-')) escolha.subOpcoes[target.dataset.sabor] = value;
-    else if (name.startsWith('grupo-')) escolha.grupos[target.dataset.grupo].opcao = value;
-    else return;
-    atualizar();
+    if (target.type !== 'text' && vista.mudar(escolha, target, corpo)) atualizar();
   });
-
   corpo.addEventListener('input', ({ target }) => {
-    if (!target.classList.contains('outro')) return;
-    escolha.grupos[target.dataset.grupo].texto = target.value;
-    atualizar();
+    if (target.type === 'text' && vista.mudar(escolha, target, corpo)) atualizar();
   });
 
   corpo.addEventListener('click', ({ target }) => {
     const passoClicado = target.closest('[data-sentido]');
     if (!passoClicado || passoClicado.getAttribute('aria-disabled') === 'true') return;
-    const { alvo } = passoClicado.dataset;
-    const sentido = Number(passoClicado.dataset.sentido);
-    if (distribuiPorSabor(produto)) escolha.distribuicao[alvo] += sentido * PASSO_SABOR;
-    else escolha.quantidade += sentido;
+    vista.passo(produto, escolha, passoClicado.dataset.alvo, Number(passoClicado.dataset.sentido));
     atualizar();
   });
 
   botao.addEventListener('click', () => {
-    if (escolhaPendente(produto, escolha)) return;
-    if (aoAdicionar(montarItem(produto, escolha), produto)) dialogo.close();
+    // asked again: the page may have stayed open past the end of a season
+    if (bloqueio(produto) || vista.pendencia(produto, escolha)) {
+      atualizar();
+      return;
+    }
+    if (aoAdicionar(vista.item(produto, escolha), produto)) dialogo.close();
     else avisoErro.hidden = false;
   });
 
-  dialogo.querySelector('.painel-fechar').addEventListener('click', () => dialogo.close());
-
-  // the modal dialog already blocks the page; this also keeps Tab from leaving for the browser bar
-  dialogo.addEventListener('keydown', (e) => {
-    if (e.key !== 'Tab') return;
-    const alvos = [...dialogo.querySelectorAll('button:not(:disabled), input, summary')]
-      .filter((no) => no.getClientRects().length);
-    const [primeiro, ultimo] = [alvos[0], alvos.at(-1)];
-    if (document.activeElement !== (e.shiftKey ? primeiro : ultimo)) return;
-    e.preventDefault();
-    (e.shiftKey ? ultimo : primeiro).focus();
-  });
-
-  // a click on the veil targets the dialog itself; ignore drags that started inside the panel
-  let comecouNoVeu = false;
-  dialogo.addEventListener('pointerdown', (e) => { comecouNoVeu = e.target === dialogo; });
-  dialogo.addEventListener('click', (e) => { if (comecouNoVeu && e.target === dialogo) dialogo.close(); });
+  ligarDialogo(dialogo);
 
   // "rota": closed because the address changed, nothing else to do
   dialogo.addEventListener('close', () => { if (dialogo.returnValue !== 'rota') aoFechar(produto); });
@@ -237,18 +229,11 @@ export function criarPainel({ dialogo, alergenos, aoAdicionar, aoFechar }) {
     abrir(novo) {
       if (dialogo.open && novo === produto) return;
       produto = novo;
-      escolha = escolhaInicial(produto);
+      vista = produto.itens ? vistaDoKit : vistaDoProduto;
+      escolha = vista.escolhaInicial(produto);
       dialogo.dataset.cat = produto.categoria;
       titulo.textContent = produto.nome;
-      const preco = linhaDePreco(produto);
-      corpo.replaceChildren(
-        arte('painel-arte-corpo'),
-        el('p', { class: 'painel-desc' }, produto.descricaoCurta),
-        ...(produto.obs ? [el('p', { class: produto.obsDestaque ? 'painel-obs destaque' : 'painel-obs' }, semQuebra(produto.obs))] : []),
-        ...(preco ? [el('p', { class: 'preco' }, semQuebra(preco))] : []),
-        ...controles(produto, escolha),
-        sobre(produto),
-      );
+      corpo.replaceChildren(...vista.desenhar(produto, escolha));
       atualizar();
       dialogo.returnValue = '';
       if (!dialogo.open) dialogo.showModal();

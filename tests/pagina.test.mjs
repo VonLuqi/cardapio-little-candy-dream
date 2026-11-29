@@ -6,8 +6,10 @@ import { existsSync, readFileSync } from 'node:fs';
 const raiz = new URL('../', import.meta.url);
 const ler = (caminho) => readFileSync(new URL(caminho, raiz), 'utf8');
 const html = ler('index.html');
-const css = ler('css/tokens.css') + ler('css/vitrine.css') + ler('css/painel.css');
-const scripts = ['vitrine', 'vitrine-regras', 'vitrine-dom', 'vitrine-painel', 'sacola'].map((n) => ler(`script/${n}.mjs`)).join('');
+const css = ['tokens', 'vitrine', 'painel', 'sacola'].map((n) => ler(`css/${n}.css`)).join('');
+const scripts = [
+  'vitrine', 'vitrine-regras', 'vitrine-dom', 'vitrine-painel', 'sacola', 'sacola-painel', 'pedido', 'kit', 'kit-painel',
+].map((n) => ler(`script/${n}.mjs`)).join('');
 
 test('index.html loads no CDN and no external asset', () => {
   assert.doesNotMatch(html, /cdnjs|googleapis|tailwindcss|gstatic|jsdelivr|unpkg|font-?awesome/i);
@@ -21,8 +23,9 @@ test('index.html loads no CDN and no external asset', () => {
 
 test('the only external links are the shop contacts', () => {
   for (const [url] of html.matchAll(/https?:\/\/[^"\s]+/g)) assert.match(url, /^https:\/\/wa\.me\/5534984043941/);
-  // the only URL in the scripts is the SVG namespace
-  assert.doesNotMatch(css + scripts.replace('http://www.w3.org/2000/svg', ''), /https?:\/\//);
+  // the only URLs in the scripts are the SVG namespace and the shop WhatsApp
+  const livre = scripts.replace('http://www.w3.org/2000/svg', '').replace('https://wa.me/${WHATSAPP_NUMERO}', '');
+  assert.doesNotMatch(css + livre, /https?:\/\//);
 });
 
 test('CSS points only to local files that exist', () => {
@@ -61,6 +64,15 @@ test('panel is a labelled native dialog; search is a labelled search landmark', 
   assert.match(html, /<form class="busca" role="search"/);
   assert.match(html, /<input type="search"[^>]*aria-label="[^"]+"/);
   assert.match(html, /<p class="aviso-sacola" role="status">/);
+  assert.match(html, /<dialog class="painel folha-sacola" aria-labelledby="sacola-titulo">/);
+  assert.match(html, /<h2 id="sacola-titulo" tabindex="-1">Sua sacola<\/h2>/);
+  // the product panel is found as the first ".painel" of the page
+  assert.ok(html.indexOf('<dialog class="painel" ') < html.indexOf('<dialog class="painel folha-sacola"'));
+  // the four optional fields have visible labels
+  for (const rotulo of ['Seu nome', 'Para quando?', 'Retirada ou entrega', 'Observações']) {
+    assert.ok(html.includes(`${rotulo.replace('?', '?')} (opcional)</`), rotulo);
+  }
+  assert.equal(html.match(/<input type="radio" name="entrega"/g).length, 2);
 });
 
 test('page keeps PT-BR and the tests stay out of the deploy', () => {
@@ -90,6 +102,8 @@ const TEXTO = [
   // panel, chips, notices and search (F2b)
   ['vinho', 'papel'], ['vinho', 'tinta-suave'], ['pistache', 'tinta-suave'], ['creme', 'cacau'],
   ['creme-noite', 'noite'], ['creme-noite', 'noite-2'], ['estrela', 'noite'], ['estrela', 'noite-2'],
+  // price on a marked kit item (F2c)
+  ['caramelo', 'tinta-suave'],
 ];
 
 test('19 color tokens', () => assert.equal(Object.keys(tokens).length, 19));
