@@ -1,0 +1,479 @@
+/* Product panel (M2 bottom sheet, D2 centred dialog) and the "added to the bag" notice. */
+
+/* the page behind does not scroll */
+html:has(.painel[open]) {
+  overflow: hidden;
+}
+
+.painel {
+  inset: 0;
+  width: min(100%, 640px);
+  max-width: 100%;
+  max-height: calc(100dvh - 40px);
+  margin: auto auto 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--papel);
+  color: var(--cacau);
+  border: 0;
+  border-radius: var(--raio-24) var(--raio-24) 0 0;
+  box-shadow: 0 -8px 28px #3b2a242e;
+}
+
+.painel[open] {
+  display: flex;
+  flex-direction: column;
+  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), translate 250ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* with choices to make the sheet has its full height from the start, so nothing moves under the finger */
+.painel:has(.chips) {
+  height: calc(100dvh - 40px);
+}
+
+.painel::backdrop {
+  background: #2a0a1499;
+}
+
+@starting-style {
+  .painel[open] {
+    opacity: 0;
+    translate: 0 48px;
+  }
+}
+
+.painel-arte-lado {
+  display: none;
+}
+
+.painel-lado {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.painel-alca {
+  flex: none;
+  align-self: center;
+  width: 40px;
+  height: 4px;
+  margin-top: var(--espaco-8);
+  border-radius: 2px;
+  background: var(--contorno);
+}
+
+.painel-topo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  padding: 2px var(--espaco-16) 0;
+}
+
+.painel-topo h2 {
+  flex: 1;
+  font-size: var(--texto-22);
+}
+
+.redondo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--alvo-toque);
+  height: var(--alvo-toque);
+  border: 1px solid var(--contorno);
+  border-radius: 50%;
+  background: var(--papel);
+  color: var(--vinho);
+  cursor: pointer;
+}
+
+.redondo[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.painel-fechar {
+  border: 0;
+  background: var(--tinta-suave);
+  color: var(--cacau);
+}
+
+.painel-corpo {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--espaco-8);
+  min-height: 0;
+  padding: var(--espaco-4) var(--espaco-16) var(--espaco-12);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.painel-corpo > * {
+  flex: none;
+}
+
+.painel-arte-corpo {
+  aspect-ratio: 358 / 160;
+}
+
+.painel-desc {
+  color: var(--cacau-2);
+  font-size: var(--texto-14);
+}
+
+.painel-obs {
+  color: var(--cacau-2);
+  font-size: var(--texto-14);
+}
+
+.painel-obs.destaque {
+  padding: var(--espaco-8) var(--espaco-12);
+  border: 1px solid var(--morango);
+  border-radius: var(--raio-10);
+  background: var(--papel);
+  color: var(--cacau);
+}
+
+.campo {
+  min-width: 0;
+  border: 0;
+}
+
+.campo legend,
+.passo-rotulo {
+  font-size: var(--texto-15);
+  font-weight: 700;
+}
+
+.campo legend {
+  padding: var(--espaco-4) 0 var(--espaco-8);
+}
+
+.ajuda {
+  color: var(--cacau-2);
+  font-size: var(--texto-13);
+}
+
+.ajuda:empty {
+  display: none;
+}
+
+.campo > .ajuda {
+  margin: calc(-1 * var(--espaco-4)) 0 var(--espaco-8);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-8);
+}
+
+/* the native radio/checkbox covers the chip: clicks, keyboard and screen readers come for free */
+.chip {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.chip-corpo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: var(--alvo-toque);
+  min-height: var(--alvo-toque);
+  padding: var(--espaco-4) 14px;
+  border: 1px solid var(--contorno);
+  border-radius: var(--raio-pilula);
+  background: var(--papel);
+  font-weight: 500;
+}
+
+.chip-corpo .icone {
+  display: none;
+  flex: none;
+}
+
+.chip input:checked + .chip-corpo {
+  padding: 3px 13px;
+  border: 2px solid var(--vinho);
+  background: var(--tinta-suave);
+  color: var(--vinho);
+  font-weight: 700;
+}
+
+.chip input:checked + .chip-corpo .icone {
+  display: block;
+}
+
+.chip input:focus-visible + .chip-corpo {
+  outline: 3px solid var(--cacau);
+  outline-offset: 2px;
+}
+
+.outro {
+  width: 100%;
+  min-height: 48px;
+  margin-top: var(--espaco-8);
+  padding: 0 14px;
+  border: 1px solid var(--contorno);
+  border-radius: var(--raio-12);
+  background: var(--papel);
+  color: var(--cacau);
+  font: inherit;
+  font-size: var(--texto-16);
+}
+
+.outro::placeholder {
+  color: var(--cacau-2);
+}
+
+.passos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.passo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+  min-height: 48px;
+}
+
+.passo-rotulo {
+  flex: 1;
+  font-weight: 600;
+}
+
+.passo output {
+  min-width: 52px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.sobre summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  color: var(--vinho);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sobre p,
+.sobre ul {
+  color: var(--cacau-2);
+  font-size: var(--texto-14);
+  line-height: 1.5;
+}
+
+.sobre h3 {
+  margin-top: var(--espaco-8);
+  font-size: var(--texto-14);
+}
+
+.sobre ul {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.painel-rodape {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px var(--espaco-16) calc(20px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--linha);
+}
+
+.painel-rodape > div:not(:has(.aviso-cento:not([hidden]))) {
+  margin-bottom: -10px; /* the empty live region takes no gap */
+}
+
+.aviso-cento {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+  padding: var(--espaco-8) var(--espaco-12);
+  border: 1px solid var(--pistache);
+  border-radius: var(--raio-10);
+  background: var(--tinta-suave);
+  font-size: var(--texto-13);
+}
+
+.aviso-cento svg {
+  grid-row: span 2;
+  color: var(--pistache);
+}
+
+.aviso-cento strong {
+  color: var(--pistache);
+  font-size: var(--texto-14);
+}
+
+.alergenos {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  padding: var(--espaco-8) 10px;
+  border-radius: var(--raio-10);
+  background: var(--tinta-suave);
+  font-size: var(--texto-13);
+  font-weight: 600;
+}
+
+.alergenos svg {
+  flex: none;
+}
+
+.painel-erro {
+  color: var(--vinho);
+  font-weight: 700;
+}
+
+.botao {
+  min-height: 52px;
+  padding: var(--espaco-8) var(--espaco-16);
+  border: 1px solid var(--vinho);
+  border-radius: var(--raio-pilula);
+  background: var(--vinho);
+  color: var(--papel);
+  font: inherit;
+  font-size: var(--texto-16);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.botao:active:not(:disabled) {
+  background: var(--vinho-2);
+  scale: 0.98;
+}
+
+.botao:disabled {
+  border-color: var(--contorno);
+  background: var(--tinta-suave);
+  color: var(--cacau-2);
+  cursor: default;
+}
+
+/* ---------- notice after adding ---------- */
+.aviso-sacola {
+  position: fixed;
+  bottom: var(--espaco-16);
+  left: 50%;
+  z-index: 4;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--espaco-16));
+  padding: 14px 20px;
+  translate: -50% 0;
+  border-radius: var(--raio-pilula);
+  background: var(--cacau);
+  color: var(--creme);
+  font-weight: 600;
+  text-align: center;
+  box-shadow: 0 6px 18px #3b2a2440;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms ease, visibility 200ms;
+}
+
+.aviso-sacola.visivel {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (min-width: 1100px) {
+  .painel,
+  .painel:has(.chips) {
+    width: min(920px, calc(100vw - 96px));
+    height: min(720px, calc(100dvh - 48px));
+    max-height: none;
+    margin: auto;
+    border-radius: var(--raio-24);
+  }
+
+  .painel[open] {
+    flex-direction: row;
+  }
+
+  @starting-style {
+    .painel[open] {
+      opacity: 0;
+      translate: none;
+      scale: 0.96;
+    }
+  }
+
+  .painel[open] {
+    transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), scale 200ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .painel-arte-lado {
+    display: block;
+    flex: 0 0 41.3%;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+
+  .painel-arte-corpo,
+  .painel-alca {
+    display: none;
+  }
+
+  .painel-topo {
+    padding: 20px var(--espaco-24) var(--espaco-4);
+  }
+
+  .painel-topo h2 {
+    font-size: var(--texto-28);
+  }
+
+  .painel-corpo {
+    gap: var(--espaco-12);
+    padding: var(--espaco-4) var(--espaco-24) var(--espaco-12);
+  }
+
+  .painel-desc {
+    font-size: var(--texto-15);
+  }
+
+  .painel-rodape {
+    padding: var(--espaco-12) var(--espaco-24) 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painel[open] {
+    transition: opacity 150ms ease;
+  }
+
+  @starting-style {
+    .painel[open] {
+      translate: none;
+      scale: none;
+    }
+  }
+
+  .botao:active:not(:disabled) {
+    scale: none;
+  }
+}

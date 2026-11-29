@@ -78,6 +78,7 @@ a {
 
 /* ---------- header ---------- */
 .abertura {
+  order: -6;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -117,7 +118,13 @@ a {
 }
 
 /* ---------- tabs ---------- */
+/* the wrapper only exists on wide desktop, where tabs and search share one pinned row */
+.barra {
+  display: contents;
+}
+
 .abas {
+  order: -3;
   position: sticky;
   top: 0;
   z-index: 2;
@@ -191,6 +198,99 @@ a {
   }
 }
 
+/* ---------- search ---------- */
+.busca {
+  order: -1; /* under the tabs; on the Natal view, under the sky */
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  min-height: 48px;
+  margin: 10px var(--espaco-16) 0;
+  padding: 0 1px 0 var(--espaco-16);
+  background: var(--papel);
+  border: 1px solid var(--contorno);
+  border-radius: var(--raio-pilula);
+  color: var(--cacau-2);
+}
+
+.busca:focus-within {
+  outline: 2px solid var(--vinho);
+  outline-offset: -2px;
+}
+
+.busca > svg {
+  flex: none;
+}
+
+.busca input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--alvo-toque);
+  padding-right: var(--espaco-12);
+  background: none;
+  border: 0;
+  outline: none;
+  color: var(--cacau);
+  font: inherit;
+  font-size: var(--texto-16);
+  text-overflow: ellipsis;
+}
+
+.busca input::placeholder {
+  color: var(--cacau-2);
+}
+
+/* the own clear button replaces the native one */
+.busca input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.busca-limpar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--alvo-toque);
+  height: var(--alvo-toque);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: var(--cacau);
+  cursor: pointer;
+}
+
+.contagem:not(:empty) {
+  padding-top: var(--espaco-12);
+  color: var(--cacau-2);
+  font-size: var(--texto-13);
+}
+
+.resultados .secao {
+  padding-top: var(--espaco-12);
+}
+
+.vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-8);
+  padding: var(--espaco-32) 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  min-height: var(--alvo-toque);
+  padding: 0 var(--espaco-12);
+  background: none;
+  border: 0;
+  color: var(--vinho);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* ---------- sections and cards ---------- */
 #vitrine {
   padding: 0 var(--espaco-16) var(--espaco-32);
@@ -222,6 +322,7 @@ a {
 }
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -270,6 +371,66 @@ a {
 .card .nome {
   font-size: var(--texto-15);
   font-weight: 600;
+}
+
+/* the product name is the button; its ::after makes the whole card the target */
+.abrir {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.abrir::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: var(--raio-16);
+}
+
+.abrir:focus-visible {
+  outline: none;
+}
+
+.abrir:focus-visible::after {
+  outline: 3px solid var(--cacau);
+  outline-offset: 2px;
+}
+
+.card:has(.abrir) {
+  transition: translate 150ms ease, scale 120ms ease;
+}
+
+.card:has(.abrir:active) {
+  scale: 0.98;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:has(.abrir):hover {
+    translate: 0 -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:has(.abrir),
+  .card:has(.abrir):hover,
+  .card:has(.abrir:active) {
+    translate: none;
+    scale: none;
+  }
+}
+
+.dica {
+  margin-top: var(--espaco-4);
+  color: var(--cacau-2);
+  font-size: var(--texto-13);
+}
+
+.dica-clique {
+  display: none;
 }
 
 .card .desc {
@@ -379,6 +540,7 @@ a {
 
 /* ---------- Natal view ---------- */
 .ceu {
+  order: -2;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -598,8 +760,25 @@ body[data-vista='sazonal'] :is(.morango, .lema) {
     white-space: nowrap;
   }
 
+  .dica {
+    font-size: var(--texto-15);
+  }
+
+  .dica-toque {
+    display: none;
+  }
+
+  .dica-clique {
+    display: inline;
+  }
+
+  .busca {
+    margin: 0;
+    max-width: 400px;
+  }
+
   .ceu {
-    order: -1;
+    order: -5;
     min-height: 260px;
     padding-bottom: var(--espaco-32);
     border-radius: var(--raio-24);
@@ -612,5 +791,33 @@ body[data-vista='sazonal'] :is(.morango, .lema) {
   .ceu p {
     margin-top: var(--espaco-12);
     font-size: var(--texto-18);
+  }
+}
+
+/* D1: tabs and search side by side once both fit */
+@media (min-width: 1320px) {
+  .barra {
+    order: -3;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-16);
+    margin-top: var(--espaco-16);
+    padding: var(--espaco-8) 0;
+    background: var(--creme);
+  }
+
+  .barra .abas {
+    position: static;
+    min-height: 48px;
+    margin: 0;
+    padding: 2px 0;
+  }
+
+  .barra .busca {
+    flex: 0 1 290px;
   }
 }

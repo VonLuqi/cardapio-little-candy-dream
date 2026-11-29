@@ -11,6 +11,7 @@
     <link rel="preload" href="assets/fonts/figtree-400-700-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="css/tokens.css" />
     <link rel="stylesheet" href="css/vitrine.css" />
+    <link rel="stylesheet" href="css/painel.css" />
     <script type="module" src="script/vitrine.mjs"></script>
   </head>
   <body data-vista="catalogo">
@@ -26,7 +27,17 @@
           <p class="lema">Doces artesanais feitos por encomenda</p>
         </header>
 
-        <nav class="abas" aria-label="Categorias"></nav>
+        <div class="barra">
+          <nav class="abas" aria-label="Categorias"></nav>
+
+          <form class="busca" role="search" hidden>
+            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/icons.svg#busca" /></svg>
+            <input type="search" placeholder="Buscar um doce…" aria-label="Buscar um doce" autocomplete="off" enterkeyhint="search" />
+            <button type="button" class="busca-limpar" aria-label="Limpar busca" hidden>
+              <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/icons.svg#fechar" /></svg>
+            </button>
+          </form>
+        </div>
 
         <div class="ceu" hidden>
           <svg viewBox="0 0 320 190" preserveAspectRatio="xMaxYMin meet" aria-hidden="true" focusable="false">
@@ -57,6 +68,37 @@
         </main>
       </div>
     </div>
+
+    <dialog class="painel" aria-labelledby="painel-titulo">
+      <div class="arte painel-arte-lado" aria-hidden="true"></div>
+      <div class="painel-lado">
+        <span class="painel-alca" aria-hidden="true"></span>
+        <header class="painel-topo">
+          <h2 id="painel-titulo"></h2>
+          <button type="button" class="redondo painel-fechar" aria-label="Fechar">
+            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/icons.svg#fechar" /></svg>
+          </button>
+        </header>
+        <div class="painel-corpo"></div>
+        <footer class="painel-rodape">
+          <div aria-live="polite">
+            <p class="aviso-cento" hidden>
+              <svg width="22" height="22" aria-hidden="true" focusable="false"><use href="assets/icons.svg#check" /></svg>
+              <strong>Preço de cento aplicado</strong>
+              <span></span>
+            </p>
+          </div>
+          <p class="alergenos">
+            <svg width="20" height="20" aria-hidden="true" focusable="false"><use href="assets/icons.svg#alergeno" /></svg>
+            <span></span>
+          </p>
+          <p class="painel-erro" role="alert" hidden>Não foi possível salvar na sacola neste navegador.</p>
+          <button type="button" class="botao"></button>
+        </footer>
+      </div>
+    </dialog>
+
+    <p class="aviso-sacola" role="status"></p>
 
     <template id="aviso-erro">
       <p class="aviso" role="alert">

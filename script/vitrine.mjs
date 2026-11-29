@@ -2,32 +2,39 @@
  * Single-page menu: renders tabs, sections and cards from data/produtos.json.
  * Regular categories form one scrolling catalog (tabs are anchors); a seasonal
  * category (Natal) is its own view, with the night sky as header.
+ * #p/<id> opens the product panel over the page; the search filters the visible categories.
  */
 import {
-  abaInicial, abasDoDia, formatarBRL, gruposPorSubcategoria, hojeISO,
-  notaDoCartao, precoDoCartao, produtosDa,
+  abaInicial, abasDoDia, buscar, formatarBRL, gruposPorSubcategoria, hojeISO,
+  normalizar, notaDoCartao, precoDoCartao, produtosDa,
 } from './vitrine-regras.mjs';
+import { criarPainel } from './vitrine-painel.mjs';
+import { guardarNaSacola } from './sacola.mjs';
+import { arte, el, semQuebra } from './vitrine-dom.mjs';
 
 const barra = document.querySelector('.abas');
 const vitrine = document.getElementById('vitrine');
 const ceu = document.querySelector('.ceu');
+const formulario = document.querySelector('.busca');
+const campo = formulario.querySelector('input');
+const botaoLimpar = formulario.querySelector('.busca-limpar');
 
-function el(tag, atributos = {}, ...filhos) {
-  const no = document.createElement(tag);
-  for (const [nome, valor] of Object.entries(atributos)) no.setAttribute(nome, valor);
-  no.append(...filhos);
-  return no;
+/** Kit items are chosen in the kit builder (later phase), not one by one. */
+const temPainel = (produto) => produto.categoria !== 'kit-festa';
+
+/** "#p/popcake" -> "popcake"; null for other anchors. "cake-pop" is the old link of the Popcake. */
+function idNoEndereco(hash) {
+  if (!hash.startsWith('#p/')) return null;
+  const id = hash.slice(3);
+  return id === 'cake-pop' ? 'popcake' : id;
 }
 
-/** Placeholder for the watercolor art of a later phase. */
-const arte = () => el('div', { class: 'arte', 'aria-hidden': 'true' });
-
-/** Narrow cards must never break between "R$" and the number. */
-const semQuebra = (texto) => texto.replaceAll('R$ ', 'R$ ');
-
 function cartao(produto, { titulo = 'h3', classe = '', nota = notaDoCartao(produto) } = {}) {
+  const nome = temPainel(produto)
+    ? el('button', { type: 'button', class: 'abrir', 'aria-haspopup': 'dialog', 'data-id': produto.id }, produto.nome)
+    : produto.nome;
   const texto = el('div', { class: 'texto' },
-    el(titulo, { class: 'nome' }, produto.nome),
+    el(titulo, { class: 'nome' }, nome),
     el('p', { class: 'desc' }, produto.descricaoCurta),
     el('p', { class: 'preco' }, semQuebra(precoDoCartao(produto))),
   );
@@ -37,9 +44,23 @@ function cartao(produto, { titulo = 'h3', classe = '', nota = notaDoCartao(produ
 
 const grade = (cartoes, classe = 'grade') => el('ul', { class: classe, role: 'list' }, ...cartoes);
 
+const dicaDoNatal = () => el('p', { class: 'dica' },
+  el('span', { class: 'dica-toque' }, 'Toque'),
+  el('span', { class: 'dica-clique' }, 'Clique'),
+  ' num produto para escolher sabor e tamanho.',
+);
+
 function secaoComum(categoria, produtos) {
   const cartoes = produtos.map((p) => cartao(p, { classe: p.id === categoria.cardDestaque ? 'destaque' : '' }));
   return [el('h2', {}, categoria.titulo), grade(cartoes)];
+}
+
+function secaoSazonal(produtos) {
+  return gruposPorSubcategoria(produtos).flatMap(([nome, grupo], i) => [
+    el('h2', {}, nome),
+    ...(i === 0 ? [dicaDoNatal()] : []),
+    grade(grupo.map((p) => cartao(p))),
+  ]);
 }
 
 function secaoKit(categoria, produtos) {
@@ -62,12 +83,19 @@ function secaoKit(categoria, produtos) {
 }
 
 function secao(categoria, produtos) {
-  const conteudo = categoria.temporada
-    ? gruposPorSubcategoria(produtos).flatMap(([nome, grupo]) => [el('h2', {}, nome), grade(grupo.map((p) => cartao(p)))])
-    : categoria.id === 'kit-festa'
-      ? secaoKit(categoria, produtos)
+  const conteudo = categoria.temporada ? secaoSazonal(produtos)
+    : categoria.id === 'kit-festa' ? secaoKit(categoria, produtos)
       : secaoComum(categoria, produtos);
   return el('section', { id: categoria.ancora, class: 'secao', 'data-cat': categoria.id }, ...conteudo);
+}
+
+let relogioDoAviso;
+function avisar(texto) {
+  const aviso = document.querySelector('.aviso-sacola');
+  aviso.textContent = texto;
+  aviso.classList.add('visivel');
+  clearTimeout(relogioDoAviso);
+  relogioDoAviso = setTimeout(() => aviso.classList.remove('visivel'), 4000);
 }
 
 function iniciar(dados) {
@@ -81,7 +109,11 @@ function iniciar(dados) {
     return link;
   });
   barra.replaceChildren(...links);
-  vitrine.replaceChildren(...abas.map((c) => secao(c, produtosDa(dados, c.id))));
+
+  const resultados = el('div', { class: 'resultados' });
+  resultados.hidden = true;
+  const contagem = el('p', { class: 'contagem', role: 'status' });
+  vitrine.replaceChildren(contagem, resultados, ...abas.map((c) => secao(c, produtosDa(dados, c.id))));
 
   const sazonal = abas.find((c) => c.temporada);
   if (sazonal) {
@@ -89,7 +121,9 @@ function iniciar(dados) {
     ceu.querySelector('p').textContent = sazonal.descricao;
   }
 
-  let atual = null;
+  let atual = null; // active tab
+  const modoSazonal = () => document.body.dataset.vista === 'sazonal';
+  const procurando = () => !resultados.hidden;
 
   function marcar(categoria) {
     if (categoria === atual) return;
@@ -106,15 +140,77 @@ function iniciar(dados) {
     }
   }
 
+  /** Sections of the current view are visible, unless search results replace them. */
+  function alternarSecoes() {
+    for (const c of abas) {
+      document.getElementById(c.ancora).hidden = procurando() || Boolean(c.temporada) !== modoSazonal();
+    }
+  }
+
+  // ---------- search ----------
+  function pesquisar() {
+    const termo = campo.value;
+    botaoLimpar.hidden = !termo;
+    resultados.hidden = !normalizar(termo);
+    alternarSecoes();
+    if (!procurando()) {
+      contagem.textContent = '';
+      resultados.replaceChildren();
+      acompanharRolagem();
+      return;
+    }
+    const grupos = buscar(dados, modoSazonal() ? [sazonal] : abas, termo);
+    const quantos = grupos.reduce((soma, g) => soma + g.produtos.length, 0);
+    contagem.textContent = quantos === 1 ? '1 resultado' : `${quantos} resultados`;
+    contagem.hidden = !quantos;
+    resultados.replaceChildren(...(quantos
+      ? grupos.map(({ categoria, produtos }) => el('section', { class: 'secao' },
+        el('h2', {}, categoria.titulo), grade(produtos.map((p) => cartao(p)))))
+      : [el('div', { class: 'vazio', role: 'status' },
+        el('p', {}, `Nenhum doce encontrado para “${termo.trim()}”.`),
+        el('button', { type: 'button', class: 'link' }, 'Limpar busca'))]));
+    // typing from the pinned search field far down the page: bring the results into view
+    if (vitrine.getBoundingClientRect().top < 0) vitrine.scrollIntoView();
+  }
+
+  function limparBusca() {
+    if (!campo.value) return;
+    campo.value = '';
+    contagem.hidden = false;
+    pesquisar();
+  }
+
+  campo.addEventListener('input', pesquisar);
+  formulario.addEventListener('submit', (e) => { e.preventDefault(); campo.blur(); });
+  campo.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    limparBusca();
+  });
+  botaoLimpar.addEventListener('click', () => { limparBusca(); campo.focus(); });
+  resultados.addEventListener('click', (e) => {
+    if (!e.target.closest('.link')) return;
+    limparBusca();
+    campo.focus();
+  });
+  barra.addEventListener('click', (e) => { if (e.target.closest('a')) limparBusca(); });
+
+  // ---------- views ----------
   function mostrar(categoria) {
-    const modoSazonal = Boolean(categoria.temporada);
-    document.body.dataset.vista = modoSazonal ? 'sazonal' : 'catalogo';
-    ceu.hidden = !modoSazonal;
-    for (const c of abas) document.getElementById(c.ancora).hidden = Boolean(c.temporada) !== modoSazonal;
+    const vista = categoria.temporada ? 'sazonal' : 'catalogo';
+    if (document.body.dataset.vista !== vista) {
+      document.body.dataset.vista = vista;
+      limparBusca();
+    }
+    ceu.hidden = !modoSazonal();
+    campo.placeholder = modoSazonal() ? 'Buscar no Natal…' : 'Buscar um doce…';
+    campo.setAttribute('aria-label', campo.placeholder.replace('…', ''));
+    alternarSecoes();
     marcar(categoria);
   }
 
   function irPara(categoria) {
+    limparBusca();
     mostrar(categoria);
     if (categoria.temporada) window.scrollTo(0, 0);
     else document.getElementById(categoria.ancora).scrollIntoView();
@@ -123,7 +219,7 @@ function iniciar(dados) {
 
   /** Scroll spy of the catalog: the last section whose top passed under the tab bar. */
   function acompanharRolagem() {
-    if (document.body.dataset.vista !== 'catalogo') return;
+    if (modoSazonal() || procurando()) return;
     const comuns = abas.filter((c) => !c.temporada);
     const limite = barra.getBoundingClientRect().bottom + 32;
     const noFim = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
@@ -138,17 +234,82 @@ function iniciar(dados) {
     marcar(passadas.at(-1) ?? comuns[0]);
   }
 
+  // ---------- product panel ----------
+  const categoriaDe = (produto) => abas.find((c) => c.id === produto.categoria);
+
+  /** Product that can open a panel today (hidden season and kit items cannot). */
+  const produtoDoPainel = (id) => dados.produtos.find(
+    (p) => p.id === id && p.disponivel !== false && temPainel(p) && categoriaDe(p),
+  );
+
+  const painel = criarPainel({
+    dialogo: document.querySelector('.painel'),
+    alergenos: dados.meta.observacaoGeral,
+    aoAdicionar(item) {
+      const salvo = guardarNaSacola(item);
+      if (salvo) avisar(`Adicionado à sacola: ${item.nome}.`);
+      return salvo;
+    },
+    aoFechar(produto) {
+      // opened from the page: go back one entry; opened by a direct link: just fix the address
+      if (history.state?.painel) {
+        history.back();
+        return;
+      }
+      history.replaceState(null, '', `${location.search}#${categoriaDe(produto).ancora}`);
+      vitrine.querySelector(`.secao:not([hidden]) .abrir[data-id="${produto.id}"]`)?.focus({ preventScroll: true });
+    },
+  });
+
+  vitrine.addEventListener('click', (e) => {
+    const botao = e.target.closest('.abrir');
+    if (!botao) return;
+    const produto = produtoDoPainel(botao.dataset.id);
+    history.pushState({ painel: produto.id }, '', `#p/${produto.id}`);
+    painel.abrir(produto);
+  });
+
+  /** Opens the panel the address asks for, over the view of its category. */
+  function abrirDoEndereco(id) {
+    const produto = produtoDoPainel(id);
+    if (!produto) {
+      painel.fechar();
+      const padrao = abaInicial(abas, '', hoje);
+      history.replaceState(null, '', `${location.search}#${padrao.ancora}`);
+      mostrar(padrao);
+      return;
+    }
+    const categoria = categoriaDe(produto);
+    // keep the page where it is when the card is already on screen in this view
+    if (!atual || Boolean(atual.temporada) !== Boolean(categoria.temporada)) irPara(categoria);
+    painel.abrir(produto);
+  }
+
   window.addEventListener('scroll', acompanharRolagem, { passive: true });
-  window.addEventListener('hashchange', () => {
+  window.addEventListener('hashchange', ({ oldURL }) => {
+    const id = idNoEndereco(location.hash);
+    if (id !== null) {
+      abrirDoEndereco(id);
+      return;
+    }
+    painel.fechar();
+    // leaving a panel (back button): the page behind stays exactly where it was
+    if (idNoEndereco(new URL(oldURL).hash) !== null) return;
     // unknown anchors (skip link, hidden season) keep the current view
     const pedida = abas.find((c) => `#${c.ancora}` === location.hash);
     if (pedida) irPara(pedida);
     else if (!location.hash) irPara(abaInicial(abas, '', hoje));
   });
 
-  const primeira = abaInicial(abas, location.hash, hoje);
-  if (location.hash === `#${primeira.ancora}`) irPara(primeira);
-  else mostrar(primeira);
+  const idInicial = idNoEndereco(location.hash);
+  if (idInicial !== null) {
+    abrirDoEndereco(idInicial);
+  } else {
+    const primeira = abaInicial(abas, location.hash, hoje);
+    if (location.hash === `#${primeira.ancora}`) irPara(primeira);
+    else mostrar(primeira);
+  }
+  formulario.hidden = false;
 }
 
 try {
