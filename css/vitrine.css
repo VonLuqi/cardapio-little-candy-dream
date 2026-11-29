@@ -32,6 +32,7 @@ h2,
   font-family: var(--fonte-titulo);
   font-weight: 600;
   line-height: 1.25;
+  overflow-wrap: break-word; /* a long word at large text breaks instead of widening the page */
 }
 
 ul {
@@ -312,7 +313,8 @@ a {
 
 .secao .grade {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* two columns; one when large text no longer fits two */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(8.5rem, calc(50% - 7px))), 1fr));
   gap: var(--espaco-12);
   margin-top: var(--espaco-8);
 }
@@ -364,12 +366,18 @@ img.arte {
 .secao-topo {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--espaco-12);
 }
 
+.secao-topo h2 {
+  flex: 1 1 min-content;
+}
+
 .secao-topo .arte {
   width: min(168px, 44%);
+  margin-left: auto; /* stays on the right when large text pushes it to its own line */
   aspect-ratio: 4 / 3;
 }
 
@@ -378,6 +386,15 @@ img.arte {
   width: min(100%, 240px); /* keeps the first products near the top on phones */
   margin: 0 auto var(--espaco-8);
   aspect-ratio: 4 / 3;
+}
+
+/* in a grid with painted cards, a text card keeps its own height instead of stretching beside them */
+.grade:has(.card > .arte) .card:not(:has(> .arte)) {
+  align-self: start;
+}
+
+.card:not(:has(> .arte)) {
+  padding: 11px;
 }
 
 .texto {
@@ -402,6 +419,8 @@ img.arte {
 
 /* the product name is the button; its ::after makes the whole card the target */
 .abrir {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   padding: 0;
   background: none;
   border: 0;
@@ -483,7 +502,7 @@ img.arte {
     padding-top: var(--espaco-24);
   }
 
-  .secao[data-cat='kit-festa'] > h2 {
+  .secao[data-cat='kit-festa'] .secao-topo h2 {
     font-size: var(--texto-30);
   }
 }
@@ -503,12 +522,6 @@ img.arte {
   background: var(--papel);
   border: 1px solid var(--linha);
   border-radius: var(--raio-16);
-}
-
-.kit-resumo .arte {
-  align-self: center;
-  width: min(100%, 280px);
-  aspect-ratio: 4 / 3;
 }
 
 .secao .kit-resumo h3 {
@@ -534,7 +547,7 @@ img.arte {
   .card.destaque,
   .grade-kit .card {
     grid-column: 1 / -1;
-    flex-direction: row;
+    flex-flow: row wrap;
     align-items: center;
     gap: var(--espaco-12);
   }
@@ -547,6 +560,7 @@ img.arte {
 
   .card.destaque .texto,
   .grade-kit .texto {
+    flex: 1 1 8rem; /* under the picture when large text needs the whole width */
     gap: var(--espaco-4);
   }
 
@@ -727,8 +741,9 @@ body[data-vista='sazonal'] :is(.morango, .lema) {
     margin-top: var(--espaco-12);
   }
 
+  /* four in a row; fewer when large text no longer fits four */
   .secao .grade-kit {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(7rem, calc(25% - 16px))), 1fr));
   }
 
   .arte {
@@ -741,11 +756,6 @@ body[data-vista='sazonal'] :is(.morango, .lema) {
 
   .secao .arte-natal {
     width: min(100%, 300px);
-  }
-
-  /* four narrow cards in a row: the wide desktop box would shrink the drawing */
-  .grade-kit .arte {
-    aspect-ratio: 4 / 3;
   }
 
   .texto::before {

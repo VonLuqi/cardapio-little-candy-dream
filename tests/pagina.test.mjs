@@ -8,7 +8,7 @@ const ler = (caminho) => readFileSync(new URL(caminho, raiz), 'utf8');
 const html = ler('index.html');
 const css = ['tokens', 'vitrine', 'painel', 'sacola', 'info'].map((n) => ler(`css/${n}.css`)).join('');
 const scripts = [
-  'vitrine', 'vitrine-regras', 'vitrine-dom', 'vitrine-painel', 'sacola', 'sacola-painel', 'pedido', 'kit', 'kit-painel',
+  'vitrine', 'vitrine-regras', 'vitrine-dom', 'vitrine-secoes', 'vitrine-painel', 'sacola', 'sacola-painel', 'pedido', 'kit', 'kit-painel',
 ].map((n) => ler(`script/${n}.mjs`)).join('');
 
 /** Every file the site serves (the license texts quote addresses but load nothing). */

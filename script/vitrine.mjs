@@ -6,15 +6,15 @@
  * small screens; the search filters the visible categories.
  */
 import {
-  abaInicial, abasDoDia, buscar, buscaDeTeste, buscaSemId, formatarBRL, gruposPorSubcategoria, hojeISO,
-  ilustracaoDe, normalizar, notaDoCartao, painelDoEndereco, precoDoCartao, produtosDa,
+  abaInicial, abasDoDia, buscar, buscaDeTeste, buscaSemId, hojeISO, normalizar, painelDoEndereco, produtosDa,
 } from './vitrine-regras.mjs';
 import { criarPainel } from './vitrine-painel.mjs';
 import { criarSacola } from './sacola-painel.mjs';
 import { guardarNaSacola } from './sacola.mjs';
 import { ID_KIT, kitDo } from './kit.mjs';
 import { bloqueioDaTemporada } from './pedido.mjs';
-import { el, ilustracao, semQuebra } from './vitrine-dom.mjs';
+import { el } from './vitrine-dom.mjs';
+import { cartao, grade, modelo, secao } from './vitrine-secoes.mjs';
 
 const barra = document.querySelector('.abas');
 const vitrine = document.getElementById('vitrine');
@@ -28,78 +28,7 @@ const endereco = new URL(location.href);
 endereco.search = buscaSemId(endereco.search);
 history.replaceState(history.state, '', endereco);
 
-/** Kit items are not sold one by one: their cards open the kit builder. */
-const idDoPainel = (produto) => (produto.categoria === ID_KIT ? ID_KIT : produto.id);
-
 const hojeAgora = () => hojeISO(new Date(), buscaDeTeste(location.hostname, location.search));
-
-function cartao(produto, { categoria, titulo = 'h3', classe = '', nota = notaDoCartao(produto) }) {
-  const nome = el('button', {
-    type: 'button', class: 'abrir', 'aria-haspopup': 'dialog', 'data-id': idDoPainel(produto),
-  }, produto.nome);
-  const texto = el('div', { class: 'texto' },
-    el(titulo, { class: 'nome' }, nome),
-    el('p', { class: 'desc' }, produto.descricaoCurta),
-    el('p', { class: 'preco' }, semQuebra(precoDoCartao(produto))),
-  );
-  if (nota) texto.append(el('p', { class: 'nota' }, semQuebra(nota)));
-  return el('li', { class: `card ${classe}`.trim(), 'data-cat': produto.categoria, 'data-id': produto.id },
-    ilustracao(ilustracaoDe(categoria, produto)), texto);
-}
-
-const grade = (cartoes, classe = 'grade') => el('ul', { class: classe, role: 'list' }, ...cartoes);
-
-const dicaDoNatal = () => el('p', { class: 'dica' },
-  el('span', { class: 'dica-toque' }, 'Toque'),
-  el('span', { class: 'dica-clique' }, 'Clique'),
-  ' num produto para escolher sabor e tamanho.',
-);
-
-function secaoComum(categoria, produtos) {
-  const cartoes = produtos.map((p) => cartao(p, { categoria, classe: p.id === categoria.cardDestaque ? 'destaque' : '' }));
-  const topo = el('div', { class: 'secao-topo' }, el('h2', {}, categoria.titulo), ilustracao(ilustracaoDe(categoria)));
-  return [topo, grade(cartoes)];
-}
-
-/** Fresh copy of a text block kept in index.html. */
-const modelo = (id) => document.getElementById(id).content.cloneNode(true);
-
-function secaoSazonal(categoria, produtos) {
-  const grupos = gruposPorSubcategoria(produtos).flatMap(([nome, grupo], i) => [
-    el('h2', {}, nome),
-    ...(i === 0 ? [dicaDoNatal()] : []),
-    grade(grupo.map((p) => cartao(p, { categoria }))),
-  ]);
-  const abertura = ilustracao(ilustracaoDe(categoria), 'arte-natal');
-  return [abertura, modelo('natal-intro'), ...grupos, modelo('natal-pendente')];
-}
-
-function secaoKit(categoria, produtos) {
-  const total = produtos.reduce((soma, p) => soma + p.preco, 0);
-  const resumo = el('div', { class: 'kit-resumo' },
-    ilustracao(ilustracaoDe(categoria)),
-    el('h3', {}, 'Kit Festa personalizado'),
-    el('p', { class: 'regra' }, categoria.regra),
-    el('p', { class: 'itens' }, produtos.map((p) => p.nome).join(' · ')),
-    el('p', { class: 'preco' }, semQuebra(`Com os ${produtos.length} itens: ${formatarBRL(total)} por kit`)),
-    el('button', { type: 'button', class: 'botao montar-kit', 'aria-haspopup': 'dialog', 'data-id': ID_KIT }, 'Montar meu kit'),
-  );
-  const cartoes = produtos.map((p) => cartao(p, { categoria, titulo: 'h4', nota: '' }));
-  return [
-    el('h2', {}, categoria.titulo),
-    el('p', { class: 'chamada' }, categoria.texto),
-    resumo,
-    el('h3', { class: 'subtitulo' }, 'O que pode entrar no kit'),
-    grade(cartoes, 'grade grade-kit'),
-  ];
-}
-
-function secao(categoria, produtos) {
-  const conteudo = categoria.temporada ? secaoSazonal(categoria, produtos)
-    : categoria.id === 'kit-festa' ? secaoKit(categoria, produtos)
-      : secaoComum(categoria, produtos);
-  return el('section', { id: categoria.ancora, class: 'secao', 'data-cat': categoria.id }, ...conteudo);
-}
 
 let relogioDoAviso;
 function avisar(texto) {
@@ -177,7 +106,7 @@ function iniciar(dados) {
     contagem.hidden = !quantos;
     resultados.replaceChildren(...(quantos
       ? grupos.map(({ categoria, produtos }) => el('section', { class: 'secao' },
-        el('h2', {}, categoria.titulo), grade(produtos.map((p) => cartao(p, { categoria })))))
+        el('h2', {}, categoria.titulo), grade(produtos.map((p) => cartao(p)))))
       : [el('div', { class: 'vazio', role: 'status' },
         el('p', {}, `Nenhum doce encontrado para “${termo.trim()}”.`),
         el('button', { type: 'button', class: 'link' }, 'Limpar busca'))]));
@@ -415,11 +344,16 @@ function iniciar(dados) {
       history.replaceState(null, '', `${location.search}#${primeira.ancora}`);
     }
   }
-  // only the art that opens the first view is fetched ahead; the rest waits to be scrolled to
-  const primeiraArte = document.getElementById(atual.ancora).querySelector('img.arte');
-  primeiraArte.loading = 'eager';
-  primeiraArte.fetchPriority = 'high';
   formulario.hidden = false;
+  // only art already on the first screen is fetched ahead (none on a link to a text block further down)
+  const naTela = [...vitrine.querySelectorAll('img.arte')].find((img) => {
+    const { top, bottom, height } = img.getBoundingClientRect();
+    return height > 0 && bottom > 0 && top < window.innerHeight;
+  });
+  if (naTela) {
+    naTela.loading = 'eager';
+    naTela.fetchPriority = 'high';
+  }
 }
 
 try {

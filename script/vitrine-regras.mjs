@@ -127,17 +127,25 @@ export function produtosDa(dados, categoriaId) {
 
 // ---------- art ----------
 
-/** Products painted on their own; every other one shows the watercolor of its category. */
+/** Products painted on their own: the only cards with a picture. */
 export const COM_ARTE_PROPRIA = [
   'morango-do-amor', 'docinhos-tradicionais', 'brigadeiro-gourmet', 'bolo-de-pote', 'bolo-aniversario',
   'pave-artesanal-zero', 'natal-pave', 'natal-tortas',
 ];
 
-/** Watercolor of a category, or of one of its products: the file and the name of what it shows. */
-export function ilustracaoDe(categoria, produto) {
-  const dono = COM_ARTE_PROPRIA.includes(produto?.id) ? produto : categoria;
-  return { src: `assets/images/ilustracoes/${dono.id}.webp`, nome: dono.nome ?? dono.titulo };
+/** The two sizes of a watercolor: 640x480 and 320x240. */
+function arquivosDaArte(id, alt) {
+  const base = `assets/images/ilustracoes/${id}`;
+  return { src: `${base}.webp`, srcset: `${base}-320.webp 320w, ${base}.webp 640w`, alt };
 }
+
+/** Watercolor opening a category; decorative, the heading beside it names the category. */
+export const ilustracaoDaCategoria = (categoria) => arquivosDaArte(categoria.id, '');
+
+/** Watercolor of a product painted on its own, or null: that card is text only. */
+export const ilustracaoDoProduto = (produto) => (COM_ARTE_PROPRIA.includes(produto.id)
+  ? arquivosDaArte(produto.id, `Ilustração: ${produto.nome}`)
+  : null);
 
 // ---------- search ----------
 
