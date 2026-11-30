@@ -6,9 +6,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 const raiz = new URL('../', import.meta.url);
 const ler = (caminho) => readFileSync(new URL(caminho, raiz), 'utf8');
 const html = ler('index.html');
-const css = ['tokens', 'vitrine', 'painel', 'sacola', 'info'].map((n) => ler(`css/${n}.css`)).join('');
+const css = ['tokens', 'vitrine', 'painel', 'sacola', 'info', 'movimento'].map((n) => ler(`css/${n}.css`)).join('');
 const scripts = [
   'vitrine', 'vitrine-regras', 'vitrine-dom', 'vitrine-secoes', 'vitrine-painel', 'sacola', 'sacola-painel', 'pedido', 'kit', 'kit-painel',
+  'movimento', 'natal-abertura',
 ].map((n) => ler(`script/${n}.mjs`)).join('');
 
 /** Every file the site serves (the license texts quote addresses but load nothing). */
@@ -30,7 +31,7 @@ test('no shipped file points to a CDN or any other outside address', () => {
 
 test('only the new page and its files are left', () => {
   assert.deepEqual(readdirSync(raiz).filter((n) => n.endsWith('.html')), ['index.html']);
-  assert.deepEqual(readdirSync(new URL('css/', raiz)).sort(), ['info.css', 'painel.css', 'sacola.css', 'tokens.css', 'vitrine.css']);
+  assert.deepEqual(readdirSync(new URL('css/', raiz)).sort(), ['info.css', 'movimento.css', 'painel.css', 'sacola.css', 'tokens.css', 'vitrine.css']);
   assert.deepEqual(readdirSync(new URL('script/', raiz)).filter((n) => !n.endsWith('.mjs')), []);
 });
 

@@ -15,6 +15,7 @@ import { ID_KIT, kitDo } from './kit.mjs';
 import { bloqueioDaTemporada } from './pedido.mjs';
 import { el } from './vitrine-dom.mjs';
 import { cartao, grade, modelo, secao } from './vitrine-secoes.mjs';
+import { abrirCategoria, cascata, voarAteSacola } from './movimento.mjs';
 
 const barra = document.querySelector('.abas');
 const vitrine = document.getElementById('vitrine');
@@ -55,6 +56,7 @@ function iniciar(dados) {
   resultados.hidden = true;
   const contagem = el('p', { class: 'contagem', role: 'status' });
   vitrine.replaceChildren(contagem, resultados, ...abas.map((c) => secao(c, produtosDa(dados, c.id))));
+  cascata(vitrine);
 
   const sazonal = abas.find((c) => c.temporada);
   if (sazonal) {
@@ -148,6 +150,7 @@ function iniciar(dados) {
     campo.setAttribute('aria-label', campo.placeholder.replace('…', ''));
     alternarSecoes();
     marcar(categoria);
+    abrirCategoria(categoria);
   }
 
   function irPara(categoria) {
@@ -238,7 +241,7 @@ function iniciar(dados) {
     aoAdicionar(item) {
       const salvo = guardarNaSacola(item);
       if (salvo) {
-        sacola.atualizar();
+        voarAteSacola(item.id, sacola.atualizar);
         avisar(`Adicionado à sacola: ${item.nome}.`);
       }
       return salvo;
