@@ -34,17 +34,26 @@
   height: 28px;
 }
 
-/* what is pinned or scrolled to stays below the bar */
 html.lc-com-topo .abas {
   top: 40px;
 }
 
+/* what is scrolled to, by a link or by the keyboard (WCAG 2.4.11), stays below the bar and the tabs */
+html.lc-com-topo {
+  scroll-padding-top: 92px;
+}
+
 html.lc-com-topo :is(.secao, #vitrine) {
-  scroll-margin-top: 92px;
+  scroll-margin-top: 0;
 }
 
 html.lc-com-topo :is(#sobre, #como-encomendar) {
-  scroll-margin-top: 108px;
+  scroll-margin-top: 16px;
+}
+
+/* the pinned tabs are always in sight: focusing one must not move the page */
+html.lc-com-topo .abas a {
+  scroll-margin-top: -92px;
 }
 
 @media (min-width: 1100px) {
@@ -52,12 +61,12 @@ html.lc-com-topo :is(#sobre, #como-encomendar) {
     padding: 0 var(--espaco-48);
   }
 
-  html.lc-com-topo :is(.secao, #vitrine) {
-    scroll-margin-top: 104px;
+  html.lc-com-topo {
+    scroll-padding-top: 104px;
   }
 
-  html.lc-com-topo :is(#sobre, #como-encomendar) {
-    scroll-margin-top: 120px;
+  html.lc-com-topo .abas a {
+    scroll-margin-top: -104px;
   }
 
   html.lc-com-topo .sacola-lateral {
@@ -73,6 +82,11 @@ html.lc-com-topo :is(#sobre, #como-encomendar) {
 
   html.lc-com-topo .barra .abas {
     top: 0;
+  }
+
+  /* here the search is pinned too */
+  html.lc-com-topo .busca :is(input, button) {
+    scroll-margin-top: -104px;
   }
 }
 
@@ -304,8 +318,14 @@ html.lc-com-topo :is(#sobre, #como-encomendar) {
   box-shadow: 0 0 0 0.5px #8a5f1066; /* keeps it visible over the cream page */
 }
 
+/* the still frame keeps its snow above the words: a flake resting on a letter reads as punctuation */
 .ceu[data-natal='parado'] .lc-neve {
-  height: 100%;
+  position: relative;
+  order: -1;
+  flex: 1;
+  align-self: stretch;
+  height: auto;
+  margin: calc(-1 * var(--espaco-16)) calc(-1 * var(--espaco-16)) var(--espaco-8);
 }
 
 /* golden light on the title: a copy of it that fades in */

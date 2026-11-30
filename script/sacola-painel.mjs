@@ -172,13 +172,28 @@ export function criarSacola({ dados, hoje, aoFechar }) {
     if (gravar({ ...sacola, itens: transformar(sacola.itens) })) desenhar();
   }
 
+  /** Opens or closes a line in place: the focused button stays the same, so its new state is spoken. */
+  function alternarEdicao(chave) {
+    aberta = aberta === chave ? '' : chave;
+    for (const daLinha of carregar().resumo.linhas) {
+      const dela = chaveDoItem(daLinha.item);
+      const no = [...lista.children].find((li) => li.dataset.chave === dela);
+      const botao = no?.querySelector('.item-editar');
+      if (!botao) continue;
+      const abrir = dela === aberta;
+      botao.setAttribute('aria-expanded', String(abrir));
+      botao.firstChild.textContent = abrir ? 'Pronto' : 'Editar';
+      no.querySelector('.item-editor')?.remove();
+      if (abrir) no.append(editor(daLinha, dela));
+    }
+  }
+
   lista.addEventListener('click', ({ target }) => {
     const botao = target.closest('button');
     if (!botao || botao.getAttribute('aria-disabled') === 'true') return;
     const { chave } = botao.closest('.item').dataset;
     if (botao.classList.contains('item-editar')) {
-      aberta = aberta === chave ? '' : chave;
-      desenhar();
+      alternarEdicao(chave);
     } else if (botao.classList.contains('item-remover')) {
       mudar((itens) => remover(itens, chave));
     } else if (botao.dataset.sentido) {

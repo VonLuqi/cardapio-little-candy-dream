@@ -234,9 +234,25 @@
   gap: var(--espaco-8);
 }
 
-.entrada > span {
+.entrada > :is(span, legend) {
   font-size: var(--texto-14);
   font-weight: 700;
+}
+
+/* a legend stays out of the flex column: it keeps the same gap by itself */
+fieldset.entrada {
+  display: block;
+  min-width: 0;
+  border: 0;
+}
+
+.entrada > legend {
+  margin-bottom: var(--espaco-8);
+}
+
+.entrada > small {
+  display: block;
+  margin-top: var(--espaco-8);
 }
 
 .entrada :is(input, textarea) {

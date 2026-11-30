@@ -45,7 +45,8 @@
           </form>
         </div>
 
-        <div class="ceu" hidden>
+        <!-- a named region: reachable by landmarks too, since the sky comes before the main content -->
+        <section class="ceu" aria-labelledby="ceu-titulo" hidden>
           <svg viewBox="0 0 320 190" preserveAspectRatio="xMaxYMin meet" aria-hidden="true" focusable="false">
             <circle class="lua" cx="268" cy="38" r="16" />
             <circle class="lua-sombra" cx="276" cy="33" r="14" />
@@ -59,9 +60,9 @@
               <circle cx="150" cy="16" r="1.3" />
             </g>
           </svg>
-          <h2></h2>
+          <h2 id="ceu-titulo"></h2>
           <p></p>
-        </div>
+        </section>
 
         <main id="vitrine" tabindex="-1">
           <p class="aviso carregando" role="status">Carregando o cardápio…</p>
@@ -199,11 +200,12 @@
               <span>Seu nome (opcional)</span>
               <input type="text" name="nome" autocomplete="name" maxlength="60" placeholder="Nome para o pedido" />
             </label>
-            <label class="entrada">
-              <span>Para quando? (opcional)</span>
-              <input type="date" name="data" />
+            <!-- Firefox reads the date as separate spin buttons: the group is what carries the question there -->
+            <fieldset class="entrada">
+              <legend id="sacola-data-rotulo">Para quando? (opcional)</legend>
+              <input type="date" name="data" aria-labelledby="sacola-data-rotulo" />
               <small class="sacola-data-aviso" hidden>Data no passado: não vai na mensagem.</small>
-            </label>
+            </fieldset>
             <fieldset class="campo">
               <legend>Retirada ou entrega (opcional)</legend>
               <div class="opcoes">

@@ -32,12 +32,21 @@ history.replaceState(history.state, '', endereco);
 const hojeAgora = () => hojeISO(new Date(), buscaDeTeste(location.hostname, location.search));
 
 let relogioDoAviso;
+/** Screen readers speak it only when written after the modal panel is gone, into a region already exposed. */
 function avisar(texto) {
   const aviso = document.querySelector('.aviso-sacola');
-  aviso.textContent = texto;
-  aviso.classList.add('visivel');
+  const sumir = () => {
+    aviso.classList.remove('visivel');
+    // emptied after the fade, so that old text is not found by someone reading the page
+    relogioDoAviso = setTimeout(() => { aviso.textContent = ''; }, 300);
+  };
   clearTimeout(relogioDoAviso);
-  relogioDoAviso = setTimeout(() => aviso.classList.remove('visivel'), 4000);
+  aviso.textContent = '';
+  relogioDoAviso = setTimeout(() => {
+    aviso.textContent = texto;
+    aviso.classList.add('visivel');
+    relogioDoAviso = setTimeout(sumir, 4000);
+  }, 300);
 }
 
 function iniciar(dados) {
@@ -104,12 +113,13 @@ function iniciar(dados) {
     }
     const grupos = buscar(dados, modoSazonal() ? [sazonal] : abas, termo);
     const quantos = grupos.reduce((soma, g) => soma + g.produtos.length, 0);
-    contagem.textContent = quantos === 1 ? '1 resultado' : `${quantos} resultados`;
-    contagem.hidden = !quantos;
+    // the live region stays in the page: one inserted already filled is not spoken everywhere
+    contagem.textContent = quantos === 1 ? '1 resultado' : quantos ? `${quantos} resultados` : 'Nenhum doce encontrado';
+    contagem.classList.toggle('so-leitor', !quantos); // with nothing found, the notice below is what is seen
     resultados.replaceChildren(...(quantos
       ? grupos.map(({ categoria, produtos }) => el('section', { class: 'secao' },
         el('h2', {}, categoria.titulo), grade(produtos.map((p) => cartao(p)))))
-      : [el('div', { class: 'vazio', role: 'status' },
+      : [el('div', { class: 'vazio' },
         el('p', {}, `Nenhum doce encontrado para “${termo.trim()}”.`),
         el('button', { type: 'button', class: 'link' }, 'Limpar busca'))]));
     // typing from the pinned search field far down the page: bring the results into view
@@ -119,7 +129,6 @@ function iniciar(dados) {
   function limparBusca() {
     if (!campo.value) return;
     campo.value = '';
-    contagem.hidden = false;
     pesquisar();
   }
 
@@ -200,7 +209,12 @@ function iniciar(dados) {
   }
 
   function voltarDaJanela() {
-    if (!volta) return;
+    if (!volta) {
+      // page reloaded with the window open: there is no opener to return to
+      history.scrollRestoration = 'auto';
+      vitrine.focus({ preventScroll: true });
+      return;
+    }
     const { abridor, y, largura } = volta;
     volta = null;
     // after a change of width (sheet closed by turning into desktop) the old position means nothing
@@ -219,8 +233,12 @@ function iniciar(dados) {
     dados,
     hoje: hojeAgora,
     aoFechar() {
-      if (history.state?.sacola) history.back();
-      else history.replaceState(null, '', `${location.search}#${atual.ancora}`);
+      if (history.state?.sacola) {
+        history.back();
+        return;
+      }
+      history.replaceState(null, '', `${location.search}#${atual.ancora}`);
+      vitrine.focus({ preventScroll: true }); // opened by a direct link: nothing to return to
     },
   });
 

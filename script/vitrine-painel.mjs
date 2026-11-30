@@ -236,6 +236,11 @@ export function criarPainel({ dialogo, alergenos, bloqueio, aoAdicionar, aoFecha
 
   ligarDialogo(dialogo);
 
+  // WebKit rings the close button that a tap focused: after a tap or a click the focus starts on the title
+  let porPonteiro = false;
+  document.addEventListener('pointerdown', () => { porPonteiro = true; }, true);
+  document.addEventListener('keydown', () => { porPonteiro = false; }, true);
+
   // "rota": closed because the address changed, nothing else to do
   dialogo.addEventListener('close', () => { if (dialogo.returnValue !== 'rota') aoFechar(produto); });
 
@@ -256,7 +261,11 @@ export function criarPainel({ dialogo, alergenos, bloqueio, aoAdicionar, aoFecha
       if (imagemCorpo) imagemCorpo.loading = 'eager';
       atualizar();
       dialogo.returnValue = '';
+      // focusable only then: some engines would otherwise start the keyboard on it too
+      if (porPonteiro) titulo.tabIndex = -1;
+      else titulo.removeAttribute('tabindex');
       if (!dialogo.open) dialogo.showModal();
+      if (porPonteiro) titulo.focus({ preventScroll: true });
       corpo.scrollTop = 0;
     },
     fechar() {

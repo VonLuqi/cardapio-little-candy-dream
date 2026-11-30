@@ -76,6 +76,10 @@ html:has(.painel[open]) {
   font-size: var(--texto-22);
 }
 
+#painel-titulo:focus {
+  outline: none;
+}
+
 .redondo {
   display: inline-flex;
   flex: none;
@@ -396,14 +400,12 @@ img.painel-arte-corpo {
   text-align: center;
   box-shadow: 0 6px 18px #3b2a2440;
   pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 200ms ease, visibility 200ms;
+  opacity: 0; /* never visibility: hidden: the live region has to stay exposed */
+  transition: opacity 200ms ease;
 }
 
 .aviso-sacola.visivel {
   opacity: 1;
-  visibility: visible;
 }
 
 @media (min-width: 1100px) {

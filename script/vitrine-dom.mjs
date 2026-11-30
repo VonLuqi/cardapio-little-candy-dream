@@ -60,7 +60,9 @@ export function ligarDialogo(dialogo) {
     const alvos = [...dialogo.querySelectorAll('button:not(:disabled), input, textarea, summary')]
       .filter((no) => no.getClientRects().length);
     const [primeiro, ultimo] = [alvos[0], alvos.at(-1)];
-    if (document.activeElement !== (e.shiftKey ? primeiro : ultimo)) return;
+    // nothing comes before a focused title: going back from it wraps as well
+    const doTitulo = e.shiftKey && document.activeElement?.matches('.painel-topo h2');
+    if (!doTitulo && document.activeElement !== (e.shiftKey ? primeiro : ultimo)) return;
     e.preventDefault();
     (e.shiftKey ? ultimo : primeiro).focus();
   });
