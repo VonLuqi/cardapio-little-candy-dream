@@ -8,8 +8,8 @@ import {
 import {
   descricaoDaLinha, enderecoDoWhatsApp, mensagemDoPedido, resumoDoPedido, valorComMarca,
 } from './pedido.mjs';
-import { distribuiPorSabor, formatarBRL, PASSO_SABOR } from './vitrine-regras.mjs';
-import { arte, el, icone, ligarDialogo, passo, semQuebra } from './vitrine-dom.mjs';
+import { distribuiPorSabor, formatarBRL, ilustracaoDoProduto, PASSO_SABOR } from './vitrine-regras.mjs';
+import { el, icone, ilustracao, ligarDialogo, passo, semQuebra } from './vitrine-dom.mjs';
 
 const DESKTOP = '(min-width: 1100px)';
 
@@ -51,8 +51,9 @@ function linha(dadosDaLinha, aberta) {
   const acao = bloqueio
     ? botaoDeLinha('item-remover', chave, item.nome, 'Remover')
     : botaoDeLinha('item-editar', chave, item.nome, aberta ? 'Pronto' : 'Editar', { 'aria-expanded': String(aberta) });
+  const imagem = produto ? ilustracaoDoProduto(produto) : null;
   const no = el('li', { class: bloqueio ? 'item bloqueado' : 'item', 'data-chave': chave },
-    arte(),
+    ...(imagem ? [ilustracao({ ...imagem, alt: '' }, '56px')] : []),
     el('div', { class: 'item-texto' },
       el('h3', {}, item.nome),
       ...descricaoDaLinha(item, produto).map((texto) => el('p', {}, texto))),

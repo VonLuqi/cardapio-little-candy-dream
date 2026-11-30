@@ -3,19 +3,21 @@ import {
   AVISO_MINIMO, AVISOS_DE_ITEM, escolhaDoKit, MINIMO_DE_KITS, montarItemDoKit, opcoesDoItem, orcarKit,
   pendenciaDoKit,
 } from './kit.mjs';
-import { formatarBRL, precoDoCartao } from './vitrine-regras.mjs';
-import { arte, chip, el, grupoDeChips, icone, passo, semQuebra } from './vitrine-dom.mjs';
+import { formatarBRL, ilustracaoDoPainel, ilustracaoDoProduto, precoDoCartao } from './vitrine-regras.mjs';
+import { chip, el, grupoDeChips, icone, ilustracao, passo, semQuebra } from './vitrine-dom.mjs';
 
+const LARGURA_NO_PAINEL_CORPO = '(max-width: 639.98px) calc(100vw - 32px), 608px';
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 /** One item of the kit: the checkbox covers the whole row. */
 function linhaDoItem(produto, marcado) {
   const caixa = el('input', { type: 'checkbox', name: 'kit', value: produto.id });
   caixa.checked = marcado;
+  const imagem = ilustracaoDoProduto(produto);
   return el('label', { class: 'kit-item' },
     caixa,
     el('span', { class: 'kit-item-corpo' },
-      arte(),
+      ...(imagem ? [ilustracao({ ...imagem, alt: '' }, '52px')] : []),
       el('span', { class: 'kit-item-texto' },
         el('span', { class: 'kit-item-nome' }, produto.nome),
         el('span', { class: 'preco' }, semQuebra(precoDoCartao(produto)))),
@@ -27,7 +29,7 @@ function extrasDoItem(produto) {
   const partes = [];
   const opcoes = opcoesDoItem(produto);
   if (opcoes.length) {
-    const campo = grupoDeChips(`${opcoes.join(' ou ')}?`, '',
+    const campo = grupoDeChips(`${opcoes.join(' ou ')}?`, 'Escolha 1 opção.',
       opcoes.map((op) => chip('radio', `opcao-${produto.id}`, op, op, { item: produto.id })));
     campo.dataset.sub = produto.id;
     campo.hidden = true;
@@ -43,12 +45,15 @@ export const vistaDoKit = {
   escolhaInicial: (kit, tocado) => escolhaDoKit(tocado),
   desenhar(kit, escolha) {
     const resumo = el('div', { class: 'kit-total', 'aria-live': 'polite' },
-      linhaDoResumo('kit-total-um'), linhaDoResumo('kit-total-todos'));
-    resumo.hidden = true;
+      el('p', { class: 'kit-vazio' }, 'Escolha pelo menos 1 item acima para calcular o valor do kit.'),
+      linhaDoResumo('kit-total-um'),
+      linhaDoResumo('kit-total-todos'));
     return [
+      ilustracao(ilustracaoDoPainel(kit), LARGURA_NO_PAINEL_CORPO, 'painel-arte-corpo'),
       el('p', { class: 'painel-desc' }, kit.regra),
       ...kit.itens.flatMap((p) => [linhaDoItem(p, escolha.marcados.includes(p.id)), ...extrasDoItem(p)]),
       passo('quantidade', 'Quantidade de kits', escolha.quantidade),
+      el('p', { class: 'ajuda kit-limite' }, `Mínimo de ${plural(MINIMO_DE_KITS, 'kit', 'kits')} por pedido.`),
       el('p', { class: 'ajuda' }, AVISO_MINIMO),
       resumo,
     ];
@@ -68,12 +73,19 @@ export const vistaDoKit = {
     corpo.querySelector('[data-sentido="-1"]').setAttribute('aria-disabled', String(quantidade <= MINIMO_DE_KITS));
     for (const campo of corpo.querySelectorAll('[data-sub]')) campo.hidden = !escolha.marcados.includes(campo.dataset.sub);
 
-    corpo.querySelector('.kit-total').hidden = !itens;
-    const [um, todos] = corpo.querySelectorAll('.kit-total p');
-    um.firstChild.textContent = `1 kit com ${plural(itens, 'item', 'itens')}`;
-    um.lastChild.textContent = semQuebra(formatarBRL(porKit));
-    todos.firstChild.textContent = `Total estimado · ${plural(quantidade, 'kit', 'kits')}`;
-    todos.lastChild.textContent = semQuebra(formatarBRL(total));
+    const vazio = corpo.querySelector('.kit-vazio');
+    const um = corpo.querySelector('.kit-total-um');
+    const todos = corpo.querySelector('.kit-total-todos');
+    vazio.hidden = Boolean(itens);
+    um.hidden = !itens;
+    todos.hidden = !itens;
+    if (itens) {
+      const sufixo = itens === kit.itens.length ? ' (kit completo)' : '';
+      um.firstChild.textContent = `1 kit com ${plural(itens, 'item', 'itens')}${sufixo}`;
+      um.lastChild.textContent = semQuebra(formatarBRL(porKit));
+      todos.firstChild.textContent = `Total estimado · ${plural(quantidade, 'kit', 'kits')}`;
+      todos.lastChild.textContent = semQuebra(formatarBRL(total));
+    }
 
     return { rotulo: semQuebra(`Adicionar ${plural(quantidade, 'kit', 'kits')} · ${formatarBRL(total)}`) };
   },

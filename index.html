@@ -73,11 +73,15 @@
         <div class="info">
           <section id="sobre" class="info-sobre" aria-labelledby="sobre-titulo">
             <h2 id="sobre-titulo">Sobre a confeitaria</h2>
-            <p class="rascunho">Rascunho para revisão</p>
-            <!-- placeholder for the watercolor of a later phase -->
-            <div class="arte" aria-hidden="true"></div>
-            <p>A Little Candy Dream faz doces artesanais por encomenda: docinhos de festa, bolos, a linha zero açúcar, kits festa e o cardápio de Natal.</p>
-            <p>Recheios, coberturas e decorações dos bolos de aniversário são combinados com você.</p>
+            <figure class="sobre-marca" aria-hidden="true">
+              <img src="assets/images/logo/LogoIMG.svg" alt="" width="517" height="600" loading="lazy" decoding="async" />
+              <figcaption>
+                <strong>Little Candy Dream</strong>
+                <span>Doces artesanais feitos por encomenda</span>
+              </figcaption>
+            </figure>
+            <p>A Little Candy Dream prepara doces artesanais feitos por encomenda: clássicos da casa, docinhos de festa, bolos artesanais, linha zero açúcar, kit festa personalizado e o cardápio sazonal de Natal.</p>
+            <p>Nos bolos de aniversário, recheios, coberturas e decorações são combinados com você. No Kit Festa, cada kit é montado com os itens que você escolher.</p>
             <p>Quem faz os doces é a Vanessa, dona da confeitaria.</p>
             <p class="pendente">[A completar por vocês: desde quando.]</p>
           </section>
@@ -85,7 +89,6 @@
           <div class="info-encomenda">
             <section id="como-encomendar" aria-labelledby="como-titulo">
               <h2 id="como-titulo">Como encomendar</h2>
-              <p class="rascunho">Rascunho para revisão</p>
               <ol class="passos-do-pedido">
                 <li>
                   <h3>Escolha os doces</h3>
@@ -141,7 +144,7 @@
     </button>
 
     <dialog class="painel" aria-labelledby="painel-titulo">
-      <div class="arte painel-arte-lado" aria-hidden="true"></div>
+      <div class="painel-arte-lado" aria-hidden="true"></div>
       <div class="painel-lado">
         <span class="painel-alca" aria-hidden="true"></span>
         <header class="painel-topo">
@@ -182,7 +185,8 @@
           <div class="sacola-vazia">
             <svg width="48" height="48" aria-hidden="true" focusable="false"><use href="assets/icons.svg#sacola" /></svg>
             <p><strong>Sua sacola está vazia.</strong></p>
-            <p>Escolha um produto para começar o pedido.</p>
+            <p><span class="dica-toque">Toque</span><span class="dica-clique">Clique</span> em um doce do cardápio para escolher sabores e quantidades.</p>
+            <p class="sacola-vazia-dica">Quando terminar, o pedido sai pronto para enviar pelo WhatsApp.</p>
           </div>
           <ul class="sacola-itens" role="list" data-com-itens></ul>
           <div class="sacola-avisos" data-com-itens></div>

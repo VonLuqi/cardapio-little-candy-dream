@@ -148,6 +148,14 @@ export const ilustracaoDoProduto = (produto) => (COM_ARTE_PROPRIA.includes(produ
   ? arquivosDaArte(produto.id, `Ilustração: ${produto.nome}`)
   : null);
 
+/**
+ * Watercolor shown inside the single-view product or kit panel: the product's own painting when
+ * it has one, otherwise its category watercolor (decorative, since the heading names the item).
+ */
+export function ilustracaoDoPainel(produto) {
+  return ilustracaoDoProduto(produto) ?? arquivosDaArte(produto.categoria, '');
+}
+
 // ---------- search ----------
 
 /** Lowercase, no accents, single spaces: "  Paçoca " -> "pacoca". */

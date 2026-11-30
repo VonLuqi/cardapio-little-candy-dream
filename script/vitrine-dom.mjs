@@ -71,9 +71,6 @@ export function ligarDialogo(dialogo) {
   dialogo.addEventListener('click', (e) => { if (comecouNoVeu && e.target === dialogo) dialogo.close(); });
 }
 
-/** Placeholder for the watercolor art of a later phase. */
-export const arte = (classe = '') => el('div', { class: `arte ${classe}`.trim(), 'aria-hidden': 'true' });
-
 /**
  * Painted watercolor (4:3, transparent); the size is declared so nothing moves when it arrives.
  * `sizes` is the width it is drawn at. A file that fails to load leaves its place blank.

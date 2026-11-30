@@ -17,16 +17,6 @@
   font-size: var(--texto-28);
 }
 
-.rascunho {
-  align-self: flex-start;
-  justify-self: start;
-  padding: var(--espaco-4) var(--espaco-12);
-  border-radius: var(--raio-pilula);
-  background: var(--tinta-suave);
-  font-size: var(--texto-13);
-  font-weight: 600;
-}
-
 .info-sobre {
   display: flex;
   flex-direction: column;
@@ -35,13 +25,39 @@
   line-height: 1.5;
 }
 
-.info-sobre h2 {
-  margin-bottom: calc(-1 * var(--espaco-8));
+.sobre-marca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-8);
+  padding: var(--espaco-24) var(--espaco-16);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-16);
+  background: var(--papel);
+  text-align: center;
 }
 
-.info-sobre .arte {
-  aspect-ratio: 358 / 150;
-  border-radius: var(--raio-16);
+.sobre-marca img {
+  width: 96px;
+  height: auto;
+}
+
+.sobre-marca figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-4);
+}
+
+.sobre-marca strong {
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-20);
+  color: var(--cacau);
+}
+
+.sobre-marca span {
+  color: var(--cacau-2);
+  font-size: var(--texto-14);
 }
 
 .pendente {
@@ -56,11 +72,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--espaco-16);
-}
-
-.info-encomenda .rascunho {
-  display: inline-block;
-  margin-top: var(--espaco-8);
 }
 
 .passos-do-pedido {
@@ -237,11 +248,11 @@
 
 /* two columns only once the text has room beside the bag column */
 @media (min-width: 1280px) {
-  /* text on the left, watercolor on the right */
+  /* text on the left, brand emblem on the right */
   .info-sobre {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: repeat(5, auto) 1fr;
+    grid-template-rows: repeat(4, auto) 1fr;
     align-content: start;
     column-gap: var(--espaco-32);
   }
@@ -251,11 +262,17 @@
     align-self: start;
   }
 
-  .info-sobre > .arte {
+  .info-sobre > .sobre-marca {
     grid-column: 2;
     grid-row: 1 / -1;
-    aspect-ratio: 600 / 415;
+    align-self: stretch;
+    min-height: 260px;
+    padding: var(--espaco-32);
     border-radius: var(--raio-24);
+  }
+
+  .sobre-marca img {
+    width: 140px;
   }
 
   .info-encomenda {
