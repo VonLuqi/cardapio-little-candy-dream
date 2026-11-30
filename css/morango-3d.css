@@ -1,0 +1,42 @@
+/* 3D strawberry of the header (script/morango-3d.mjs). Loaded after vitrine.css, which sizes the slot. */
+
+.morango {
+  background: none;
+  border-radius: 0;
+  touch-action: pan-y; /* vertical swipes still scroll the page */
+}
+
+/* still image rendered from the same model: shown first, and alone when there is no 3D */
+.morango::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../assets/3d/morango-do-amor.webp') center / contain no-repeat;
+  transition: opacity 0.3s;
+}
+
+.morango canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.morango.vivo {
+  cursor: grab;
+  user-select: none;
+}
+
+.morango.vivo::before {
+  opacity: 0;
+}
+
+.morango.vivo canvas {
+  opacity: 1;
+}
+
+.morango.arrastando {
+  cursor: grabbing;
+}

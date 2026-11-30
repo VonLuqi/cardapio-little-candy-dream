@@ -30,7 +30,7 @@ test('no shipped file points to a CDN or any other outside address', () => {
 
 test('only the new page and its files are left', () => {
   assert.deepEqual(readdirSync(raiz).filter((n) => n.endsWith('.html')), ['index.html']);
-  assert.deepEqual(readdirSync(new URL('css/', raiz)).sort(), ['info.css', 'painel.css', 'sacola.css', 'tokens.css', 'vitrine.css']);
+  assert.deepEqual(readdirSync(new URL('css/', raiz)).sort(), ['info.css', 'morango-3d.css', 'painel.css', 'sacola.css', 'tokens.css', 'vitrine.css']);
   assert.deepEqual(readdirSync(new URL('script/', raiz)).filter((n) => !n.endsWith('.mjs')), []);
 });
 
