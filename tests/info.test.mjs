@@ -58,7 +58,8 @@ test('Natal: intro quote, order ahead and the Pêssego badge; no raffle, coupon 
   assert.doesNotMatch(html + ler('../data/produtos.json'), /sorteio|cupom|19\/12/i);
 });
 
-test('no visual Rascunho tag or resolved watercolor placeholder comment remains', () => {
-  assert.doesNotMatch(html, /class="rascunho"|Rascunho para revisão|placeholder for the watercolor/);
-  assert.ok(html.includes('<!-- placeholder for the 3D strawberry of a later phase -->'));
+test('no visual Rascunho tag or resolved placeholder comment remains', () => {
+  assert.doesNotMatch(html, /class="rascunho"|Rascunho para revisão|placeholder for the (watercolor|3D strawberry)/);
+  // the header keeps its slot, now filled by the 3D strawberry
+  assert.ok(html.includes('<span class="morango" aria-hidden="true"></span>'));
 });
