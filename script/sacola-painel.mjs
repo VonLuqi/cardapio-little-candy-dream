@@ -284,6 +284,7 @@ export function criarSacola({ dados, hoje, aoFechar }) {
       dialogo.returnValue = '';
       if (!dialogo.open) dialogo.showModal();
       achar('.painel-corpo').scrollTop = 0;
+      dialogo.scrollTop = 0; // short windows scroll the whole sheet
       return true;
     },
     fechar() {

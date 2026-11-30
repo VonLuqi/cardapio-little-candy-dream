@@ -267,6 +267,7 @@ export function criarPainel({ dialogo, alergenos, bloqueio, aoAdicionar, aoFecha
       if (!dialogo.open) dialogo.showModal();
       if (porPonteiro) titulo.focus({ preventScroll: true });
       corpo.scrollTop = 0;
+      dialogo.scrollTop = 0; // short windows scroll the whole sheet
     },
     fechar() {
       if (dialogo.open) dialogo.close('rota');

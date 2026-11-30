@@ -408,6 +408,22 @@ img.painel-arte-corpo {
   opacity: 1;
 }
 
+/* short window (zoom, phone lying down): the whole sheet scrolls, not just the middle strip */
+@media (max-width: 1099.98px) and (max-height: 480px) {
+  .painel[open] {
+    overflow-y: auto;
+  }
+
+  .painel .painel-lado {
+    flex: none;
+  }
+
+  .painel .painel-corpo {
+    flex: none;
+    overflow: visible;
+  }
+}
+
 @media (min-width: 1100px) {
   .painel,
   .painel:has(.chips) {
