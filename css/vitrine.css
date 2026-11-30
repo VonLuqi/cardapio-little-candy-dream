@@ -573,7 +573,8 @@ img.arte {
     gap: var(--espaco-12);
   }
 
-  .card.destaque .arte {
+  .card.destaque .arte,
+  .grade-kit .arte {
     width: min(124px, 36%);
     aspect-ratio: 1;
   }

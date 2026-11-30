@@ -14,7 +14,10 @@ const LARGURA_NO_DESTAQUE = '(max-width: 699.98px) 124px, 300px';
 const LARGURA_NA_ABERTURA = '(max-width: 413px) calc(44vw - 14px), (max-width: 1099.98px) 168px, 232px';
 const LARGURA_NO_NATAL = '(max-width: 1099.98px) 240px, 300px';
 
-export function cartao(produto, { titulo = 'h3', classe = '', nota = notaDoCartao(produto) } = {}) {
+export function cartao(produto, {
+  titulo = 'h3', classe = '', nota = notaDoCartao(produto),
+  largura = classe === 'destaque' ? LARGURA_NO_DESTAQUE : LARGURA_NO_CARTAO,
+} = {}) {
   const nome = el('button', {
     type: 'button', class: 'abrir', 'aria-haspopup': 'dialog', 'data-id': idDoPainel(produto),
   }, produto.nome);
@@ -26,7 +29,6 @@ export function cartao(produto, { titulo = 'h3', classe = '', nota = notaDoCarta
   if (nota) texto.append(el('p', { class: 'nota' }, semQuebra(nota)));
   // only the products painted on their own have a picture; the other cards are text
   const arte = ilustracaoDoProduto(produto);
-  const largura = classe === 'destaque' ? LARGURA_NO_DESTAQUE : LARGURA_NO_CARTAO;
   return el('li', { class: `card ${classe}`.trim(), 'data-cat': produto.categoria, 'data-id': produto.id },
     ...(arte ? [ilustracao(arte, largura)] : []), texto);
 }
@@ -71,7 +73,8 @@ function secaoKit(categoria, produtos) {
     el('p', { class: 'preco' }, semQuebra(`Com os ${produtos.length} itens: ${formatarBRL(total)} por kit`)),
     el('button', { type: 'button', class: 'botao montar-kit', 'aria-haspopup': 'dialog', 'data-id': ID_KIT }, 'Montar meu kit'),
   );
-  const cartoes = produtos.map((p) => cartao(p, { titulo: 'h4', nota: '' }));
+  // on phones the kit items are horizontal cards with a thumbnail, like the featured one
+  const cartoes = produtos.map((p) => cartao(p, { titulo: 'h4', nota: '', largura: LARGURA_NO_DESTAQUE }));
   return [
     topo(categoria),
     el('p', { class: 'chamada' }, categoria.texto),

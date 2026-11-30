@@ -30,8 +30,9 @@ globalThis.document = {
 const secoes = dados.categorias.map((categoria) => ({ categoria, no: secao(categoria, produtosDa(dados, categoria.id)) }));
 const cartoes = secoes.flatMap(({ no }) => no.com('li'));
 
-test('only the 8 products painted on their own have a card picture, named after them', () => {
-  assert.equal(COM_ARTE_PROPRIA.length, 8);
+test('every product is painted on its own and its card picture is named after it', () => {
+  assert.equal(COM_ARTE_PROPRIA.length, 35);
+  assert.deepEqual([...COM_ARTE_PROPRIA].sort(), dados.produtos.map((p) => p.id).sort());
   assert.equal(cartoes.length, dados.produtos.length);
   const comArte = cartoes.filter((li) => li.com('img').length);
   assert.deepEqual(comArte.map((li) => li.atributos['data-id']).sort(), [...COM_ARTE_PROPRIA].sort());
@@ -43,10 +44,21 @@ test('only the 8 products painted on their own have a card picture, named after 
     assert.equal(img.atributos.alt, `Ilustração: ${produto(id).nome}`);
     assert.equal(img.atributos.src, `${PASTA}${id}.webp`);
   }
-  // a text card holds its text only: no picture and no empty art box
-  for (const li of cartoes.filter((c) => !comArte.includes(c))) {
-    assert.deepEqual(li.filhos.map((f) => f.atributos.class), ['texto'], li.atributos['data-id']);
-  }
+});
+
+test('a product without its own painting gets a text card: no picture and no empty art box', () => {
+  const novo = { ...produto('popcake'), id: 'ainda-sem-arte' };
+  const [li] = secao(dados.categorias[0], [novo]).com('li');
+  assert.deepEqual(li.filhos.map((f) => f.atributos.class), ['texto']);
+  assert.equal(ilustracaoDoProduto(novo), null);
+  assert.equal(ilustracaoDoPainel(novo).src, `${PASTA}${novo.categoria}.webp`);
+  assert.equal(ilustracaoDoPainel(novo).alt, '');
+});
+
+test('kit items are horizontal cards on phones: thumbnail art, and a thumbnail download', () => {
+  const kit = secoes.find((s) => s.categoria.id === 'kit-festa').no;
+  for (const img of kit.com('li').flatMap((li) => li.com('img'))) assert.match(img.atributos.sizes, /^\(max-width: 699\.98px\) 124px, /);
+  assert.match(ler('../css/vitrine.css'), /\.card\.destaque \.arte,\s+\.grade-kit \.arte \{\s+width: min\(124px, 36%\);/);
 });
 
 test('each category opens with its own watercolor, once, decorative', () => {
@@ -86,7 +98,7 @@ test('every category and painted product has its 320, 480 and 640 files, and non
     ...dados.categorias.map(ilustracaoDaCategoria),
     ...dados.produtos.map(ilustracaoDoProduto).filter(Boolean),
   ].flatMap(({ srcset }) => srcset.split(', ').map((c) => c.split(' ')[0]));
-  assert.equal(usadas.length, 42);
+  assert.equal(usadas.length, 123);
   assert.deepEqual(usadas.sort(), esperados);
   assert.deepEqual(readdirSync(new URL(PASTA, raiz)).map((n) => PASTA + n).sort(), esperados);
 });
@@ -104,16 +116,11 @@ test('files are transparent WebP of their width: 320 up to 20 KB, 480 up to 24 K
   }
 });
 
-test('panel art: own watercolor on the 8 painted products, category watercolor on the rest and on Kit Festa', () => {
+test('panel art: own watercolor on every product, category watercolor on Kit Festa', () => {
   for (const p of dados.produtos) {
     const arte = ilustracaoDoPainel(p);
-    if (COM_ARTE_PROPRIA.includes(p.id)) {
-      assert.equal(arte.src, `${PASTA}${p.id}.webp`, p.id);
-      assert.equal(arte.alt, `Ilustração: ${p.nome}`, p.id);
-    } else {
-      assert.equal(arte.src, `${PASTA}${p.categoria}.webp`, p.id);
-      assert.equal(arte.alt, '', p.id);
-    }
+    assert.equal(arte.src, `${PASTA}${p.id}.webp`, p.id);
+    assert.equal(arte.alt, `Ilustração: ${p.nome}`, p.id);
   }
   const arteKit = ilustracaoDoPainel(kitDo(dados));
   assert.equal(arteKit.src, `${PASTA}kit-festa.webp`);

@@ -127,10 +127,15 @@ export function produtosDa(dados, categoriaId) {
 
 // ---------- art ----------
 
-/** Products painted on their own: the only cards with a picture. */
+/** Products painted on their own, today the whole menu (ADR-063); a product left out gets a text card. */
 export const COM_ARTE_PROPRIA = [
-  'morango-do-amor', 'docinhos-tradicionais', 'brigadeiro-gourmet', 'bolo-de-pote', 'bolo-aniversario',
-  'pave-artesanal-zero', 'natal-pave', 'natal-tortas',
+  'morango-do-amor', 'popcake', 'cone-trufado', 'docinhos-tradicionais', 'docinhos-base-ninho',
+  'brigadeiro-gourmet', 'surpresa-de-uva', 'surpresa-de-morango', 'bombom-de-uva', 'copinho-de-chocolate',
+  'bombom-de-cereja', 'camafeu-de-nozes', 'brigadeiro-de-colher', 'bombons', 'bolo-de-pote',
+  'cenoura-com-chocolate', 'bolo-laranja-limao', 'chocolate-vulcao', 'bolo-ninho-nutella', 'bolo-aniversario',
+  'cupcakes', 'pave-artesanal-zero', 'surpresa-de-frutas-zero', 'torta-recheada-zero', 'morango-do-amor-zero',
+  'kit-mini-cupcake', 'kit-salada-frutas', 'kit-sanduiche-natural', 'kit-suco-caixinha', 'natal-pave',
+  'natal-tortas', 'natal-bolo-porcelana', 'natal-rabanada', 'natal-biscoitos', 'natal-gingerbread',
 ];
 
 /** The three sizes of a watercolor: 320, 480 and 640 wide (4:3). */
