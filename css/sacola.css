@@ -585,6 +585,31 @@ fieldset.entrada {
   .sacola-lateral .sacola-legenda-valor {
     display: none;
   }
+
+  /* large text in the narrow column: drop the art and put price and link under the name */
+  .sacola-lateral {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 14rem) {
+    .sacola-lateral .item {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sacola-lateral .item > .arte {
+      display: none;
+    }
+
+    .sacola-lateral .item-lado {
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .sacola-lateral .item-lado .link {
+      padding: 0;
+      text-align: left;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
