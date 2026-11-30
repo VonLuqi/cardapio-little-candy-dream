@@ -54,7 +54,7 @@ export const vistaDoKit = {
       ...kit.itens.flatMap((p) => [linhaDoItem(p, escolha.marcados.includes(p.id)), ...extrasDoItem(p)]),
       passo('quantidade', 'Quantidade de kits', escolha.quantidade),
       el('p', { class: 'ajuda kit-limite' }, `Mínimo de ${plural(MINIMO_DE_KITS, 'kit', 'kits')} por pedido.`),
-      el('p', { class: 'ajuda' }, AVISO_MINIMO),
+      ...(AVISO_MINIMO ? [el('p', { class: 'ajuda' }, AVISO_MINIMO)] : []),
       resumo,
     ];
   },

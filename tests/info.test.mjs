@@ -1,6 +1,7 @@
 // Sobre, Como encomendar, Antes de pedir, footer and the texts of the old Natal page.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { AVISO_MINIMO, AVISOS_DE_ITEM } from '../script/kit.mjs';
 import { dados, ler, produto } from './ajuda.mjs';
 
 const html = ler('../index.html');
@@ -36,17 +37,17 @@ test('minimum orders written in the text are the ones of the data', () => {
   assert.ok(texto.includes(`Morango do Amor: mínimo de ${produto('morango-do-amor').pedidoMinimo} unidades`));
 });
 
-test('facts the owner still has to give stay in brackets', () => {
-  for (const pendencia of [
-    '[A completar por vocês: desde quando.]',
-    '[A confirmar por vocês: prazo, área de entrega e formas de pagamento.]',
-    '[A confirmar por vocês: Manjar de Coco (tradicional manjar branco cremoso e suave com calda de ameixa), preço e como pedir.]',
-  ]) {
-    assert.ok(texto.includes(pendencia), pendencia);
-  }
+test('facts the owner still has to give are hidden, each one marked for later', () => {
   const kit = ler('../script/kit.mjs');
-  assert.match(kit, /'\[Quantidade mínima de kits: a definir pela confeitaria\]'/);
-  assert.match(kit, /'\[Sabores do suco: a definir pela confeitaria\]'/);
+  assert.doesNotMatch(texto, /\[A |a definir|por vocês/i);
+  assert.doesNotMatch(kit + ler('../script/kit-painel.mjs'), /\[[A-ZÀ-Ú][^\]\n]* [^\]\n]*: |a definir pela/);
+  assert.equal(html.match(/<!-- PENDENTE-VANESSA:/g).length, 3);
+  assert.ok(kit.includes('PENDENTE-VANESSA: quantidade mínima de kits') && kit.includes('PENDENTE-VANESSA: sabores do suco'));
+  assert.equal(AVISO_MINIMO, '');
+  assert.deepEqual(AVISOS_DE_ITEM, {});
+  // nothing empty is left on the page: no paragraph for a missing note, no box at the end of Natal
+  assert.match(ler('../script/kit-painel.mjs'), /AVISO_MINIMO \? \[el\('p'/);
+  assert.equal(html.match(/<template id="natal-pendente">([\s\S]*?)<\/template>/)[1].replace(/<!--[\s\S]*?-->/g, '').trim(), '');
 });
 
 test('Natal: intro quote, order ahead and the Pêssego badge; no raffle, coupon or old deadline', () => {

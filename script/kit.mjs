@@ -6,11 +6,12 @@ import { formatarBRL, produtosDa } from './vitrine-regras.mjs';
 
 export const ID_KIT = 'kit-festa';
 
-/** [owner confirms] until then the customer sees the brackets; the old page allows one kit. */
+/** The old page allows one kit; the owner still has to confirm it. */
 export const MINIMO_DE_KITS = 1;
-export const AVISO_MINIMO = '[Quantidade mínima de kits: a definir pela confeitaria]';
+// PENDENTE-VANESSA: notes under the kit builder; an empty one is not drawn at all.
+export const AVISO_MINIMO = ''; // PENDENTE-VANESSA: quantidade mínima de kits
 export const AVISOS_DE_ITEM = {
-  'kit-suco-caixinha': '[Sabores do suco: a definir pela confeitaria]',
+  // PENDENTE-VANESSA: sabores do suco, ex.: 'kit-suco-caixinha': 'Sabores do suco: …',
 };
 
 /** "Sanduíche Natural ou Salgadinho" -> the two options; [] for an item without choice. */
