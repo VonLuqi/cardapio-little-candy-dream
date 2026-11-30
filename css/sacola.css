@@ -196,6 +196,20 @@
   flex: none;
 }
 
+/* kit line under the minimum: the notice and the button that fixes it */
+.item-minimo {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.item-minimo span {
+  flex: 1 1 10rem;
+}
+
+.item-minimo .link {
+  padding: 0;
+}
+
 .sacola-avisos {
   display: flex;
   flex-direction: column;

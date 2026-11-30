@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import {
   escolhaDoKit, kitDo, MINIMO_DE_KITS, montarItemDoKit, opcoesDoItem, orcarKit, pendenciaDoKit, precoDoKit,
 } from '../script/kit.mjs';
+import { mensagemDoPedido, resumoDoPedido } from '../script/pedido.mjs';
 import {
-  adicionarNaSacola, chaveDoItem, lerSacola, minimoDoItem, mudarQuantidade, reprecificar,
+  abaixoDoMinimo, adicionarNaSacola, ajustarAoMinimo, chaveDoItem, lerSacola, minimoDoItem, mudarQuantidade, reprecificar,
 } from '../script/sacola.mjs';
-import { dados, produto } from './ajuda.mjs';
+import { dados, ler, produto } from './ajuda.mjs';
 
 const kit = kitDo(dados);
 const escolha = (mudancas) => ({ ...escolhaDoKit(), ...mudancas });
@@ -86,5 +87,35 @@ test('bag: a kit line starts at 6 and never goes below it; an old smaller line o
   assert.equal(minimoDoItem(antigo), 6);
   assert.equal(mudarQuantidade([antigo], chaveDoItem(antigo), -1)[0].quantidade, 3);
   assert.equal(mudarQuantidade([antigo], chaveDoItem(antigo), 1)[0].quantidade, 4);
+});
+
+test('old cart with 1 kit: nothing changes on its own, sending is blocked until the customer adjusts', () => {
+  const umKit = { ...montarItemDoKit(kit, escolhaDoKit('kit-mini-cupcake')), pedidoMinimo: 1, quantidade: 1, variante: '__dist_a' };
+  const salva = lerSacola(JSON.stringify([umKit]));
+  const antes = resumoDoPedido(salva, dados, '2026-11-30');
+  assert.deepEqual([antes.curtas, antes.linhas[0].curta, antes.itens[0].quantidade, antes.total], [1, true, 1, 6]);
+  assert.equal(mensagemDoPedido(salva, dados, '2026-11-30'), null);
+  // one more kit is still under the minimum
+  const dois = { ...salva, itens: mudarQuantidade(salva.itens, chaveDoItem(salva.itens[0]), 1) };
+  assert.equal(mensagemDoPedido(dois, dados, '2026-11-30'), null);
+  const ajustada = { ...salva, itens: ajustarAoMinimo(salva.itens, chaveDoItem(salva.itens[0])) };
+  const depois = resumoDoPedido(ajustada, dados, '2026-11-30');
+  assert.deepEqual([depois.curtas, depois.itens[0].quantidade, depois.itens[0].pedidoMinimo, depois.total], [0, 6, 6, 36]);
+  assert.match(mensagemDoPedido(ajustada, dados, '2026-11-30').replace(/\s/g, ' '), /• Kit Festa \[kit\] — 6x — R\$ 36,00/);
+});
+
+test('only kit lines under the minimum are held: bigger kits and other products go through', () => {
+  const sete = { ...montarItemDoKit(kit, escolhaDoKit('kit-mini-cupcake')), quantidade: 7 };
+  assert.equal(abaixoDoMinimo(sete), false);
+  assert.equal(abaixoDoMinimo({ unidade: 'unidade', quantidade: 1 }), false);
+  assert.deepEqual(ajustarAoMinimo([sete], chaveDoItem(sete)), [sete]);
+});
+
+test('bag panel: the notice, its button and a live region that is always on the page', () => {
+  const painel = ler('../script/sacola-painel.mjs');
+  assert.match(painel, /`Mínimo de \$\{MINIMO_DE_KITS\} kits por pedido\.`/);
+  assert.match(painel, /'item-ajustar', chave, item\.nome, `Ajustar para \$\{MINIMO_DE_KITS\}`/);
+  assert.match(painel, /enviar\.disabled = parado/);
+  assert.match(ler('../index.html'), /<p class="so-leitor sacola-anuncio" aria-live="polite"><\/p>/);
 });
 

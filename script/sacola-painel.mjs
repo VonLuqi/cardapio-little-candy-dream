@@ -3,15 +3,17 @@
  * sheet on smaller screens, opened by the bag bar. The saved text is the only state of the order.
  */
 import {
-  CHAVE, chaveDoItem, lerSacola, mudarQuantidade, mudarSabor, minimoDoItem, remover, textoDaSacola,
+  ajustarAoMinimo, CHAVE, chaveDoItem, lerSacola, mudarQuantidade, mudarSabor, minimoDoItem, remover, textoDaSacola,
 } from './sacola.mjs';
 import {
   descricaoDaLinha, enderecoDoWhatsApp, mensagemDoPedido, resumoDoPedido, valorComMarca,
 } from './pedido.mjs';
+import { MINIMO_DE_KITS } from './kit.mjs';
 import { distribuiPorSabor, formatarBRL, ilustracaoDoProduto, PASSO_SABOR } from './vitrine-regras.mjs';
 import { el, icone, ilustracao, ligarDialogo, passo, semQuebra } from './vitrine-dom.mjs';
 
 const DESKTOP = '(min-width: 1100px)';
+const AVISO_DO_MINIMO = `Mínimo de ${MINIMO_DE_KITS} kits por pedido.`;
 
 const rotuloDaQuantidade = (unidade) => (unidade === 'kit' ? 'Quantidade de kits'
   : unidade === 'kg' ? 'Quantidade (kg)' : unidade === 'cento' ? 'Quantidade (centos)' : 'Quantidade');
@@ -44,7 +46,7 @@ function editor({ item, produto }, chave) {
 }
 
 function linha(dadosDaLinha, aberta) {
-  const { item, produto, centavos, estimativa, bloqueio } = dadosDaLinha;
+  const { item, produto, centavos, estimativa, bloqueio, curta } = dadosDaLinha;
   const chave = chaveDoItem(item);
   const valor = el('p', { class: 'preco' }, ...(estimativa ? [el('small', {}, 'a partir de ')] : []),
     semQuebra(formatarBRL(centavos / 100)));
@@ -61,7 +63,13 @@ function linha(dadosDaLinha, aberta) {
   if (bloqueio) {
     no.append(el('p', { class: 'item-bloqueio' }, icone('alergeno'),
       el('span', {}, `Fora do período. ${bloqueio} Não entra no total.`)));
-  } else if (aberta) no.append(editor(dadosDaLinha, chave));
+  } else {
+    if (curta) {
+      no.append(el('div', { class: 'item-bloqueio item-minimo' }, icone('alergeno'), el('span', {}, AVISO_DO_MINIMO),
+        botaoDeLinha('item-ajustar', chave, item.nome, `Ajustar para ${MINIMO_DE_KITS}`)));
+    }
+    if (aberta) no.append(editor(dadosDaLinha, chave));
+  }
   return no;
 }
 
@@ -91,6 +99,7 @@ export function criarSacola({ dados, hoje, aoFechar }) {
   const campos = formulario.elements;
   const enviar = achar('.sacola-enviar');
   const erro = achar('.painel-erro');
+  const anuncio = achar('.sacola-anuncio'); // always on the page, so screen readers hear it change
   const desktop = matchMedia(DESKTOP);
 
   let aberta = ''; // key of the line being edited
@@ -134,7 +143,7 @@ export function criarSacola({ dados, hoje, aoFechar }) {
 
   function desenhar() {
     const { sacola, resumo } = carregar();
-    const { linhas, total, estimativa, bloqueadas } = resumo;
+    const { linhas, total, estimativa, bloqueadas, curtas } = resumo;
     const vazia = !linhas.length;
     const foco = lista.contains(document.activeElement) ? document.activeElement.dataset.foco : null;
 
@@ -146,10 +155,12 @@ export function criarSacola({ dados, hoje, aoFechar }) {
     achar('.sacola-total strong').textContent = valor;
     preencher(sacola.dados);
 
-    enviar.disabled = Boolean(bloqueadas);
-    enviar.querySelector('span').textContent = bloqueadas
-      ? 'Remova os itens fora do período' : 'Enviar pedido pelo WhatsApp';
-    achar('.sacola-legenda').hidden = Boolean(bloqueadas);
+    const parado = Boolean(bloqueadas || curtas);
+    enviar.disabled = parado;
+    enviar.querySelector('span').textContent = bloqueadas ? 'Remova os itens fora do período'
+      : curtas ? 'Ajuste o kit para enviar' : 'Enviar pedido pelo WhatsApp';
+    achar('.sacola-legenda').hidden = parado;
+    avisar(curtas ? AVISO_DO_MINIMO : '');
     // "de a partir de" does not read well: estimates show their value only in the total
     achar('.sacola-legenda-valor').textContent = estimativa ? '' : ` de ${valor}`;
 
@@ -164,6 +175,11 @@ export function criarSacola({ dados, hoje, aoFechar }) {
         ?? lista.querySelector('.link') ?? achar('#sacola-titulo');
       alvo.focus({ preventScroll: true });
     }
+  }
+
+  /** Speaks a notice, only when it changes. */
+  function avisar(texto) {
+    if (anuncio.textContent !== texto) anuncio.textContent = texto;
   }
 
   /** Applies a change to today's lines, saves and redraws. */
@@ -196,6 +212,11 @@ export function criarSacola({ dados, hoje, aoFechar }) {
       alternarEdicao(chave);
     } else if (botao.classList.contains('item-remover')) {
       mudar((itens) => remover(itens, chave));
+    } else if (botao.classList.contains('item-ajustar')) {
+      mudar((itens) => ajustarAoMinimo(itens, chave));
+      // the button is gone with the notice: the focus stays on the same line
+      lista.querySelector(`[data-foco="${CSS.escape(`${chave}|item-editar`)}"]`)?.focus({ preventScroll: true });
+      if (!anuncio.textContent) avisar(`Quantidade ajustada para ${MINIMO_DE_KITS} kits.`);
     } else if (botao.dataset.sentido) {
       const sentido = Number(botao.dataset.sentido);
       const { alvo } = botao.dataset;
@@ -285,6 +306,12 @@ export function criarSacola({ dados, hoje, aoFechar }) {
       if (!dialogo.open) dialogo.showModal();
       achar('.painel-corpo').scrollTop = 0;
       dialogo.scrollTop = 0; // short windows scroll the whole sheet
+      // a notice written while the sheet was closed was never heard: write it again once it shows
+      const pendente = anuncio.textContent;
+      if (pendente) {
+        anuncio.textContent = '';
+        setTimeout(() => avisar(pendente), 150);
+      }
       return true;
     },
     fechar() {

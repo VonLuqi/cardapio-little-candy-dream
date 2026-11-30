@@ -137,6 +137,15 @@ export const remover = (itens, chave) => itens.filter((i) => chaveDoItem(i) !== 
 export const minimoDoItem = (item, produto) => (item.unidade === 'kit'
   ? MINIMO_DE_KITS : produto?.pedidoMinimo || item.pedidoMinimo || 1);
 
+/** A kit line saved by the old site may hold fewer kits than the minimum: it cannot be sent like that. */
+export const abaixoDoMinimo = (item) => item.unidade === 'kit' && item.quantidade < MINIMO_DE_KITS;
+
+/** The customer's choice to fix such a line: nothing is raised on its own, since the total changes. */
+export function ajustarAoMinimo(itens, chave) {
+  return itens.map((i) => (chaveDoItem(i) === chave && abaixoDoMinimo(i)
+    ? { ...i, pedidoMinimo: MINIMO_DE_KITS, quantidade: MINIMO_DE_KITS } : i));
+}
+
 /** `de` plus `passos`, stopping at `minimo` (a value already below it does not move down). */
 const somarAte = (de, passos, minimo) => Math.max(de + passos, Math.min(de, minimo));
 

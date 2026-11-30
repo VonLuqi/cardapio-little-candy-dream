@@ -2,7 +2,7 @@
  * Pure rules of the order: what the bag shows, what blocks sending, and the WhatsApp message
  * (layout of the old site's message, plus the estimate and add-on notices).
  */
-import { reprecificar, tamanhoDoItem } from './sacola.mjs';
+import { abaixoDoMinimo, reprecificar, tamanhoDoItem } from './sacola.mjs';
 import { formatarBRL, situacaoTemporada } from './vitrine-regras.mjs';
 
 export const WHATSAPP_NUMERO = '5534984043941';
@@ -34,6 +34,7 @@ export function resumoDoPedido(sacola, dados, hoje) {
       centavos: Math.round(item.preco * item.quantidade * 100),
       estimativa: item.precoLabel.startsWith('a partir de'),
       bloqueio: bloqueioDaTemporada(dados.categorias, produto, hoje),
+      curta: abaixoDoMinimo(item),
     };
   });
   const validas = linhas.filter((l) => !l.bloqueio);
@@ -45,6 +46,7 @@ export function resumoDoPedido(sacola, dados, hoje) {
     total: validas.reduce((soma, l) => soma + l.centavos, 0) / 100,
     estimativa: validas.some((l) => l.estimativa),
     bloqueadas: linhas.length - validas.length,
+    curtas: linhas.filter((l) => l.curta).length, // lines under the minimum order: still priced, not sent
     // add-ons that are agreed in the conversation and never summed (Tortas)
     adicionais: [...presentes].filter((p) => p?.obsDestaque).map((p) => ({ nome: p.nome, texto: p.obs })),
   };
@@ -90,7 +92,7 @@ function linhaDaMensagem({ item, centavos, estimativa }) {
 /** Text of the order, or null while it cannot be sent (empty bag or blocked lines). */
 export function mensagemDoPedido(sacola, dados, hoje) {
   const resumo = resumoDoPedido(sacola, dados, hoje);
-  if (!resumo.linhas.length || resumo.bloqueadas) return null;
+  if (!resumo.linhas.length || resumo.bloqueadas || resumo.curtas) return null;
   const { nome, data, entrega, obs } = sacola.dados;
 
   const avisos = [

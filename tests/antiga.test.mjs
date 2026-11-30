@@ -3,7 +3,7 @@
 // product, merged simple items, a kit and the order data.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CHAVE, lerSacola, VERSAO } from '../script/sacola.mjs';
+import { ajustarAoMinimo, chaveDoItem, CHAVE, lerSacola, VERSAO } from '../script/sacola.mjs';
 import { mensagemDoPedido, resumoDoPedido } from '../script/pedido.mjs';
 import { dados, ler } from './ajuda.mjs';
 
@@ -29,8 +29,14 @@ test('same total as the old cart showed (R$ 454,00) and a complete message', () 
   const resumo = resumoDoPedido(sacola, dados, HOJE);
   assert.deepEqual([resumo.total, resumo.bloqueadas], [454, 0]);
   assert.deepEqual([resumo.itens[1].quantidade, resumo.itens[1].unidade], [100, 'unidade']);
-  const mensagem = mensagemDoPedido(sacola, dados, HOJE).replace(/\s/g, ' ');
+  // 3 kits saved by the old site: priced as saved, but under the minimum of 6 until the customer adjusts
+  assert.equal(resumo.curtas, 1);
+  assert.equal(mensagemDoPedido(sacola, dados, HOJE), null);
+  const kitAntigo = sacola.itens.find((i) => i.unidade === 'kit');
+  const ajustada = { ...sacola, itens: ajustarAoMinimo(sacola.itens, chaveDoItem(kitAntigo)) };
+  assert.equal(resumoDoPedido(ajustada, dados, HOJE).total, 454 + 3 * 13);
+  const mensagem = mensagemDoPedido(ajustada, dados, HOJE).replace(/\s/g, ' ');
   assert.match(mensagem, /• Popcake \(Cake Pop\) \(Tamanho M\) — 3x — R\$ 21,00\s+_Chocolate Branco_/);
-  assert.match(mensagem, /• Kit Festa \[kit\] — 3x — R\$ 39,00\s+_Itens: Mini Cupcake, Salada de Frutas_/);
+  assert.match(mensagem, /• Kit Festa \[kit\] — 6x — R\$ 78,00\s+_Itens: Mini Cupcake, Salada de Frutas_/);
   assert.match(mensagem, /Nome: Ana\s+Para: 20\/12\/2999\s+Entrega/);
 });
