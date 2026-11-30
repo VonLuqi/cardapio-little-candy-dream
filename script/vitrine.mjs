@@ -15,6 +15,7 @@ import { ID_KIT, kitDo } from './kit.mjs';
 import { bloqueioDaTemporada } from './pedido.mjs';
 import { el } from './vitrine-dom.mjs';
 import { cartao, grade, modelo, secao } from './vitrine-secoes.mjs';
+import { abrirCategoria, cascata, voarAteSacola } from './movimento.mjs';
 
 const barra = document.querySelector('.abas');
 const vitrine = document.getElementById('vitrine');
@@ -55,6 +56,7 @@ function iniciar(dados) {
   resultados.hidden = true;
   const contagem = el('p', { class: 'contagem', role: 'status' });
   vitrine.replaceChildren(contagem, resultados, ...abas.map((c) => secao(c, produtosDa(dados, c.id))));
+  cascata(vitrine);
 
   const sazonal = abas.find((c) => c.temporada);
   if (sazonal) {
@@ -148,6 +150,7 @@ function iniciar(dados) {
     campo.setAttribute('aria-label', campo.placeholder.replace('…', ''));
     alternarSecoes();
     marcar(categoria);
+    abrirCategoria(categoria);
   }
 
   function irPara(categoria) {
@@ -190,7 +193,11 @@ function iniciar(dados) {
   /** Button of a product (or of the kit) on screen in the current view. */
   const botaoDe = (id) => vitrine.querySelector(`.secao:not([hidden]) button[data-id="${CSS.escape(id)}"]`);
 
-  const lembrar = (abridor) => { volta = { abridor, y: window.scrollY, largura: window.innerWidth }; };
+  function lembrar(abridor) {
+    volta = { abridor, y: window.scrollY, largura: window.innerWidth };
+    // on "back" the browser would scroll this entry to its anchor: the page restores the place itself
+    history.scrollRestoration = 'manual';
+  }
 
   function voltarDaJanela() {
     if (!volta) return;
@@ -198,6 +205,7 @@ function iniciar(dados) {
     volta = null;
     // after a change of width (sheet closed by turning into desktop) the old position means nothing
     if (largura === window.innerWidth) window.scrollTo(0, y);
+    history.scrollRestoration = 'auto';
     // the opener may be gone: the bag bar of an emptied bag
     (abridor?.getClientRects().length ? abridor : vitrine).focus({ preventScroll: true });
   }
@@ -238,7 +246,7 @@ function iniciar(dados) {
     aoAdicionar(item) {
       const salvo = guardarNaSacola(item);
       if (salvo) {
-        sacola.atualizar();
+        voarAteSacola(item.id, sacola.atualizar);
         avisar(`Adicionado à sacola: ${item.nome}.`);
       }
       return salvo;

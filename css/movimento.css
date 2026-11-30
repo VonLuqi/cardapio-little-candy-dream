@@ -1,0 +1,468 @@
+/* Motion of the menu (table "Animações da vitrine") and the Santa opening of the Natal view.
+   Loaded after the other sheets. Keyframes move only transform and opacity; everything that moves
+   sits under "no-preference", so with less motion the page is already in its final state. */
+
+/* ---------- header bar with the small logo (--lc-topo: 0 to 1, from the scroll) ---------- */
+.lc-topo {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-8);
+  height: 40px;
+  padding: 0 var(--espaco-16);
+  background: var(--papel);
+  border-bottom: 1px solid var(--linha);
+  font-family: var(--fonte-titulo);
+  font-size: var(--texto-16);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  visibility: hidden;
+  transform: translateY(calc((var(--lc-topo, 0) - 1) * 100%));
+}
+
+.lc-topo.visivel {
+  visibility: visible;
+}
+
+.lc-topo-logo {
+  width: auto;
+  height: 28px;
+}
+
+/* what is pinned or scrolled to stays below the bar */
+html.lc-com-topo .abas {
+  top: 40px;
+}
+
+html.lc-com-topo :is(.secao, #vitrine) {
+  scroll-margin-top: 92px;
+}
+
+html.lc-com-topo :is(#sobre, #como-encomendar) {
+  scroll-margin-top: 108px;
+}
+
+@media (min-width: 1100px) {
+  .lc-topo {
+    padding: 0 var(--espaco-48);
+  }
+
+  html.lc-com-topo :is(.secao, #vitrine) {
+    scroll-margin-top: 104px;
+  }
+
+  html.lc-com-topo :is(#sobre, #como-encomendar) {
+    scroll-margin-top: 120px;
+  }
+
+  html.lc-com-topo .sacola-lateral {
+    top: calc(40px + var(--espaco-12));
+    max-height: calc(100dvh - 40px - var(--espaco-12) - var(--espaco-24));
+  }
+}
+
+@media (min-width: 1320px) {
+  html.lc-com-topo .barra {
+    top: 40px;
+  }
+
+  html.lc-com-topo .barra .abas {
+    top: 0;
+  }
+}
+
+/* ---------- tab indicator ---------- */
+.abas.lc-indicador a {
+  position: relative;
+}
+
+.abas.lc-indicador span:not(.lc-pilula) {
+  position: relative;
+  z-index: 2;
+}
+
+.abas.lc-indicador a[aria-current] span {
+  background: transparent;
+}
+
+.abas .lc-pilula {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: var(--vinho);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.abas .lc-pilula-natal {
+  background: var(--morango);
+}
+
+/* on wide screens each tab has its own paper pill: it goes under the indicator */
+@media (min-width: 1100px) {
+  .abas.lc-indicador span:not(.lc-pilula) {
+    background: transparent;
+  }
+
+  .abas.lc-indicador a::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    height: var(--alvo-toque);
+    margin-top: calc(var(--alvo-toque) / -2);
+    border-radius: var(--raio-pilula);
+    background: var(--papel);
+  }
+}
+
+@media (min-width: 1320px) {
+  .barra .abas.lc-indicador {
+    position: relative;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the label changes colour once the indicator is arriving */
+  .abas.lc-indicador span {
+    transition: color 0s linear 90ms;
+  }
+
+  /* ---------- opening: 600 ms, logo, title and motto rise in turn (the strawberry is the 3D's) ---------- */
+  html:not(.lc-aberta) .abertura :is(.logo, h1, .lema) {
+    animation: lc-subir 360ms cubic-bezier(0.23, 1, 0.32, 1) var(--lc-atraso, 0ms) both;
+  }
+
+  .abertura h1 { --lc-atraso: 120ms; }
+  .abertura .lema { --lc-atraso: 240ms; }
+
+  /* header shrinking with the scroll */
+  body[data-vista='catalogo'] .abertura :is(.logo, h1, .lema) {
+    opacity: calc(1 - var(--lc-topo, 0));
+    transform: scale(calc(1 - 0.16 * var(--lc-topo, 0)));
+  }
+
+  /* ---------- list: 320 ms per card, 40 ms apart ---------- */
+  .card.lc-espera:not(:focus-within) {
+    opacity: 0;
+  }
+
+  .card.lc-entra {
+    animation: lc-card 320ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--lc-ordem, 0) * 40ms) both;
+  }
+
+  /* ---------- panel: 300 ms, rises from the bottom and slows down ---------- */
+  .painel::backdrop {
+    transition: opacity 300ms ease-out;
+  }
+
+  @starting-style {
+    .painel[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (max-width: 1099.98px) {
+  .painel[open] {
+    transition: translate 300ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  @starting-style {
+    .painel[open] {
+      opacity: 1;
+      translate: 0 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 1100px) {
+  .painel[open] {
+    transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1), scale 300ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+
+/* the handle and the title of a sheet are dragged, not scrolled */
+@media (max-width: 1099.98px) {
+  .painel :is(.painel-alca, .painel-topo) {
+    touch-action: none;
+    user-select: none;
+  }
+
+  /* a thin handle with a finger-sized area around it */
+  .painel .painel-alca {
+    position: relative;
+  }
+
+  .painel .painel-alca::after {
+    content: '';
+    position: absolute;
+    inset: -8px -48px -4px;
+  }
+}
+
+/* paper gets every card, entered or not */
+@media print {
+  .card.lc-espera:not(:focus-within) {
+    opacity: 1;
+  }
+}
+
+@keyframes lc-subir {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes lc-card {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- sweet flying to the bag ---------- */
+.lc-doce {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 96px;
+  height: 72px;
+  pointer-events: none;
+}
+
+.lc-doce .arte {
+  width: 96px;
+  height: 72px;
+  box-shadow: 0 8px 18px #3b2a2433;
+}
+
+/* ---------- Natal opening ---------- */
+.ceu[data-natal] {
+  /* the snow may fall over what comes below; nothing widens the page */
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+.ceu > svg {
+  pointer-events: none;
+}
+
+/* two classes: stronger than the rule that sizes the sky drawing */
+.ceu .lc-natal,
+.ceu .lc-voo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.lc-rastro circle {
+  fill: var(--dourado);
+  transform-box: fill-box;
+}
+
+.lc-neve {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: calc(100% + 200px);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* each flake is a column as tall as the layer, so that 100% of it is the whole fall */
+.lc-neve i {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: var(--tam);
+  height: 100%;
+  opacity: var(--opacidade);
+  transform: translateY(var(--y));
+}
+
+.lc-neve i::before {
+  content: '';
+  display: block;
+  width: var(--tam);
+  height: var(--tam);
+  border-radius: 50%;
+  background: #fff8ee;
+  box-shadow: 0 0 0 0.5px #8a5f1066; /* keeps it visible over the cream page */
+}
+
+.ceu[data-natal='parado'] .lc-neve {
+  height: 100%;
+}
+
+/* golden light on the title: a copy of it that fades in */
+.ceu[data-natal] h2::after {
+  content: attr(data-brilho);
+  content: attr(data-brilho) / '';
+  position: absolute;
+  inset: 0;
+  color: var(--estrela);
+  -webkit-text-stroke: 0.6px var(--dourado);
+  text-shadow: 0 0 14px #c9a227b3;
+  pointer-events: none;
+}
+
+.lc-natal-botao {
+  position: absolute;
+  top: var(--espaco-4);
+  left: var(--espaco-8);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  min-height: var(--alvo-toque);
+  background: none;
+  border: 0;
+  color: var(--creme-noite);
+  font: inherit;
+  font-size: var(--texto-13);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lc-natal-botao span {
+  padding: 6px var(--espaco-12);
+  border: 1px solid #f4eadf99;
+  border-radius: var(--raio-pilula);
+  background: #2a0a14cc;
+}
+
+.lc-natal-botao:focus-visible {
+  outline: none;
+}
+
+.lc-natal-botao:focus-visible span {
+  outline: 3px solid var(--creme-noite);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lc-neve i {
+    animation: lc-cai var(--dur) linear var(--atraso) infinite;
+  }
+
+  .ceu.lc-neve-pausada .lc-neve i {
+    animation-play-state: paused;
+  }
+
+  /* Storyboard, 2400 ms: 0 rest | 200 anticipation | 600 entrance | 1200 climax | 1800 exit | 2400 settled */
+  .ceu[data-natal='voo'] .estrelas circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: lc-pisca 300ms ease-in-out both;
+  }
+
+  /* left to right on the sky: already running at the 200 ms frame */
+  .ceu[data-natal='voo'] .estrelas circle:nth-child(1) { animation-delay: 50ms; }
+  .ceu[data-natal='voo'] .estrelas circle:nth-child(6) { animation-delay: 100ms; }
+  .ceu[data-natal='voo'] .estrelas circle:nth-child(2) { animation-delay: 150ms; }
+  .ceu[data-natal='voo'] .estrelas circle:nth-child(3) { animation-delay: 200ms; }
+  .ceu[data-natal='voo'] .estrelas circle:nth-child(7) { animation-delay: 250ms; }
+  .ceu[data-natal='voo'] .estrelas circle:nth-child(4) { animation-delay: 300ms; }
+  .ceu[data-natal='voo'] .estrelas circle:nth-child(5) { animation-delay: 350ms; }
+
+  .lc-treno-x { animation: lc-treno-x 2400ms linear both; }
+  .lc-treno-y { animation: lc-treno-y 2400ms linear both; }
+  .lc-treno-s { animation: lc-treno-s 2400ms linear both; }
+  .lc-aceno { animation: lc-aceno 2400ms ease-in-out both; }
+  .lc-presente { animation: lc-presente 2400ms linear both; }
+
+  .lc-rastro circle {
+    animation:
+      lc-ponto 120ms ease-out var(--t) both,
+      lc-desfaz 400ms ease-in var(--d) forwards;
+  }
+
+  .ceu[data-natal='voo'] .lc-neve { animation: lc-neve-surge 2400ms linear both; }
+  .ceu[data-natal='voo'] h2::after { animation: lc-brilho 2400ms ease-out both; }
+}
+
+@keyframes lc-cai {
+  0% { opacity: 0; transform: translate(0, -4px); }
+  8% { opacity: var(--opacidade); }
+  70% { opacity: var(--opacidade); }
+  100% { opacity: 0; transform: translate(var(--vento), 100%); }
+}
+
+@keyframes lc-pisca {
+  50% { opacity: 1; transform: scale(2); }
+}
+
+@keyframes lc-treno-x {
+  0% { opacity: 0; transform: translateX(calc(var(--esq) - 20px)); }
+  8.333% { opacity: 1; transform: translateX(calc(var(--esq) + 18px)); animation-timing-function: ease-in-out; }
+  12.5% { transform: translateX(calc(var(--esq) + 12px)); animation-timing-function: cubic-bezier(0.5, 1, 0.89, 1); }
+  43.75% { transform: translateX(196px); }
+  56.25% { transform: translateX(196px); animation-timing-function: cubic-bezier(0.45, 0, 0.75, 0.75); }
+  87.5%, 100% { opacity: 1; transform: translateX(calc(var(--dir) + 80px)); }
+}
+
+@keyframes lc-treno-y {
+  0%, 8.333% { transform: translateY(62px); animation-timing-function: ease-in-out; }
+  12.5% { transform: translateY(64px); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); }
+  43.75% { transform: translateY(50px); }
+  56.25% { transform: translateY(50px); animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.8); }
+  87.5%, 100% { transform: translateY(10px); }
+}
+
+@keyframes lc-treno-s {
+  0%, 12.5% { transform: scale(0.55); animation-timing-function: cubic-bezier(0.5, 1, 0.89, 1); }
+  43.75%, 56.25% { transform: scale(0.85); }
+  75%, 100% { transform: scale(0.7); }
+}
+
+@keyframes lc-aceno {
+  0%, 39% { opacity: 0; transform: rotate(40deg); }
+  43.75% { opacity: 1; transform: rotate(-18deg); }
+  46.9% { transform: rotate(16deg); }
+  50% { transform: rotate(-8deg); }
+  53.1% { transform: rotate(16deg); }
+  56.25%, 100% { opacity: 1; transform: rotate(0deg); }
+}
+
+@keyframes lc-presente {
+  0%, 41.6% { opacity: 0; transform: translate(190px, 58px) scale(0.6); }
+  43.75% { opacity: 1; animation-timing-function: cubic-bezier(0.45, 0.2, 0.8, 0.7); }
+  56.25% { transform: translate(176px, var(--pouso)) scale(1); }
+  59.5% { transform: translate(176px, var(--pouso)) scale(1.25, 0.75); }
+  63% { transform: translate(176px, var(--pouso)) scale(0.94, 1.08); }
+  66.6% { opacity: 1; transform: translate(176px, var(--pouso)) scale(1); }
+  75%, 100% { opacity: 0; transform: translate(176px, var(--pouso)) scale(1.5); }
+}
+
+@keyframes lc-ponto {
+  from { opacity: 0; }
+  to { opacity: 0.9; }
+}
+
+@keyframes lc-desfaz {
+  from { opacity: 0.9; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(26px); }
+}
+
+@keyframes lc-neve-surge {
+  0%, 66% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes lc-brilho {
+  0%, 56.25% { opacity: 0; }
+  80%, 100% { opacity: 1; }
+}
