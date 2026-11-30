@@ -2,7 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
-import { ABERTURA_MS, giroDaAbertura, lerModelo, MATERIAIS, podeAnimar, QUADRO } from '../script/morango-3d.mjs';
+import {
+  ABERTURA_MS, desenhaPorSoftware, DESPERTO_MS, giroDaAbertura, lerModelo, MATERIAIS, podeAnimar, QUADRO, ritmo,
+} from '../script/morango-3d.mjs';
 import { MeshoptDecoder } from '../script/meshopt-decoder.mjs';
 import { ler } from './ajuda.mjs';
 
@@ -70,6 +72,39 @@ test('an opening adds half a turn in 600 ms, easing out', () => {
   assert.ok(giroDaAbertura(300) > Math.PI / 2 && giroDaAbertura(300) < Math.PI);
   assert.equal(giroDaAbertura(600), Math.PI);
   assert.equal(giroDaAbertura(5000), Math.PI);
+});
+
+test('by itself the strawberry moves less than 5 s, brakes to a stop and shows one glint', () => {
+  assert.ok(DESPERTO_MS <= 5000, `${DESPERTO_MS} ms`);
+  const quadros = Array.from({ length: 101 }, (_, i) => ritmo((DESPERTO_MS * i) / 100, DESPERTO_MS * (1 - i / 100)));
+  assert.equal(quadros[0].folego, 1);
+  assert.equal(quadros.at(-1).folego, 0);
+  assert.ok(quadros.every((q, i) => i === 0 || q.folego <= quadros[i - 1].folego), 'only slows down');
+  // the glint is one pass, over before the rest
+  const aceso = quadros.map((q) => q.brilho !== -9);
+  assert.equal(aceso.filter((a, i) => a && !aceso[i - 1]).length, 1);
+  assert.equal(aceso.at(-1), false);
+  assert.equal(ritmo(DESPERTO_MS * 3, -DESPERTO_MS * 2).folego, 0);
+});
+
+test('software renderers are refused; the debug extension is asked only where the name is masked', () => {
+  const placa = (nome, real) => {
+    const pedidos = [];
+    return {
+      pedidos,
+      RENDERER: 1,
+      getExtension: (qual) => { pedidos.push(qual); return real ? { UNMASKED_RENDERER_WEBGL: 2 } : null; },
+      getParameter: (qual) => (qual === 1 ? nome : real),
+    };
+  };
+  const firefox = placa('llvmpipe, or similar');
+  assert.equal(desenhaPorSoftware(firefox), true);
+  const firefoxBom = placa('NVIDIA GeForce GTX 980, or similar');
+  assert.equal(desenhaPorSoftware(firefoxBom), false);
+  assert.deepEqual([...firefox.pedidos, ...firefoxBom.pedidos], []);
+  assert.equal(desenhaPorSoftware(placa('WebKit WebGL', 'ANGLE (Google, Vulkan (SwiftShader Device))')), true);
+  assert.equal(desenhaPorSoftware(placa('WebKit WebGL', 'Apple GPU')), false);
+  assert.equal(desenhaPorSoftware(placa('WebKit WebGL')), false);
 });
 
 test('page hooks: slot, stylesheet, script, still image and the lc:abertura contract', () => {

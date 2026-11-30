@@ -9,8 +9,10 @@ export const QUADRO = { pivo: 1.25, altura: 3.12, fov: 20, inclinacao: 0.24, tom
 
 export const ABERTURA_MS = 600;
 const TROCA_MS = 320; // cross-fade from the still image; nothing moves meanwhile
-const VOLTA_MS = 16000; // one slow full turn
-const BRILHO_MS = 5500; // a glint crosses the syrup this often
+const VOLTA_MS = 16000; // pace of the slow turn
+export const DESPERTO_MS = 4500; // motion that starts by itself is over within 5 s (WCAG 2.2.2)
+const FREIO_MS = 1500; // the slow turn brakes to a stop
+const BRILHO_APOS_MS = 1200; // one glint crosses the syrup each time it wakes
 const BRILHO_DURA_MS = 1300;
 
 /** How each material of the model is shaded. */
@@ -25,6 +27,18 @@ export function podeAnimar({ menosMovimento, economia, memoria, nucleos }) {
 export function giroDaAbertura(ms) {
   const t = Math.min(1, Math.max(0, ms / ABERTURA_MS));
   return Math.PI * (1 - (1 - t) ** 3);
+}
+
+/**
+ * Pace of a strawberry awake for `ha` ms with `resta` ms to go: strength of the slow turn (1 down
+ * to 0) and place of the glint (-9: out of sight).
+ */
+export function ritmo(ha, resta) {
+  const ciclo = ha - BRILHO_APOS_MS;
+  return {
+    folego: Math.max(0, Math.min(1, resta / FREIO_MS)),
+    brilho: ciclo < 0 || ciclo > BRILHO_DURA_MS ? -9 : -1.5 + (3 * ciclo) / BRILHO_DURA_MS,
+  };
 }
 
 /** Reads the GLB and unpacks its meshopt-compressed buffer views. */
@@ -232,9 +246,14 @@ function criarDesenho(gl, modelo) {
 }
 
 // ---------- page ----------
-function desenhaPorSoftware(gl) {
-  const info = gl.getExtension('WEBGL_debug_renderer_info');
-  return /swiftshader|llvmpipe|softpipe|software/i.test(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+export function desenhaPorSoftware(gl) {
+  let nome = gl.getParameter(gl.RENDERER);
+  // Chromium and Safari mask the name; Firefox gives it here and warns when the extension is asked for
+  if (nome === 'WebKit WebGL') {
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    if (info) nome = gl.getParameter(info.UNMASKED_RENDERER_WEBGL);
+  }
+  return /swiftshader|llvmpipe|softpipe|software/i.test(nome);
 }
 
 function iniciar(lugar) {
@@ -252,6 +271,8 @@ function iniciar(lugar) {
   let antes = 0;
   let tempo = 0; // milliseconds on screen since the first frame
   let giro = QUADRO.giro;
+  let despertou = 0; // time (in `tempo`) it last woke from rest
+  let fim = 0; // time when the motion it makes by itself is over
   let abertura = null; // time (in `tempo`) when the half turn started
   let esperando = false; // an opening played before the model was live
   const dedo = { id: null, x: 0, y: 0 };
@@ -259,13 +280,15 @@ function iniciar(lugar) {
   const alvo = { x: 0, y: 0 };
   const atual = { x: 0, y: 0 };
 
+  /** Draws one frame and goes on only while something is still moving: no endless loop. */
   function passo(agora) {
-    quadro = requestAnimationFrame(passo);
+    quadro = 0;
     const dt = antes ? Math.min(64, agora - antes) : 0;
     antes = agora;
     tempo += dt;
     const parado = tempo < TROCA_MS;
-    if (!parado && dedo.id === null) giro += (dt * Math.PI * 2) / VOLTA_MS + impulso * dt;
+    const { folego, brilho } = ritmo(tempo - despertou, fim - tempo);
+    if (!parado && dedo.id === null) giro += (folego * dt * Math.PI * 2) / VOLTA_MS + impulso * dt;
     impulso *= 0.995 ** dt;
     const suave = 1 - 0.992 ** dt;
     atual.x += (alvo.x - atual.x) * suave;
@@ -281,26 +304,36 @@ function iniciar(lugar) {
     }
     const lado = tela.clientWidth * 2; // twice the CSS size: smooth edges, still a small canvas
     if (lado && tela.width !== lado) tela.width = tela.height = lado;
-    const ciclo = (tempo % BRILHO_MS) - (BRILHO_MS - BRILHO_DURA_MS);
     desenhar({
       giro: giro + extra,
       inclinacao: QUADRO.inclinacao + atual.y,
       tombo: QUADRO.tombo + atual.x,
       luz: Math.min(1.2, Math.max(0, window.scrollY / 260)), // the light follows the scroll
-      brilho: ciclo < 0 ? -9 : -1.5 + (3 * ciclo) / BRILHO_DURA_MS,
+      brilho,
     });
     lugar.classList.add('vivo');
+    if (tempo < fim || abertura !== null || Math.abs(impulso) > 1e-4
+      || Math.hypot(alvo.x - atual.x, alvo.y - atual.y) > 1e-3) andar();
+    else impulso = antes = 0; // at rest: a later redraw starts from this same moment
   }
 
+  /** Asks for a frame when it can be seen; at rest this redraws the picture once. */
   function andar() {
     const deve = Boolean(desenhar) && visivel && !document.hidden;
     if (deve && !quadro) {
-      antes = 0;
       quadro = requestAnimationFrame(passo);
-    } else if (!deve && quadro) {
+    } else if (!deve) {
       cancelAnimationFrame(quadro);
       quadro = 0;
+      antes = 0; // the time off screen does not count
     }
+  }
+
+  /** The visitor played with it, or an opening played: a few more seconds of motion. */
+  function despertar() {
+    if (tempo >= fim) despertou = tempo;
+    fim = tempo + DESPERTO_MS;
+    andar();
   }
 
   /** Back to the still image. */
@@ -331,7 +364,8 @@ function iniciar(lugar) {
       if (tela !== nova) return; // turned off while loading
       desenhar = criarDesenho(gl, modelo);
       lugar.append(nova);
-      tempo = 0;
+      tempo = antes = despertou = 0;
+      fim = DESPERTO_MS;
       giro = QUADRO.giro;
       abertura = esperando ? TROCA_MS : null;
       esperando = false;
@@ -349,9 +383,10 @@ function iniciar(lugar) {
       esperando = true;
       return;
     }
-    if (!quadro) return;
+    if (!visivel || document.hidden) return;
     if (abertura !== null) giro += giroDaAbertura(tempo - abertura);
     abertura = Math.max(tempo, TROCA_MS);
+    despertar();
   });
 
   // drag turns it; the mouse passing over the header tilts it
@@ -360,19 +395,23 @@ function iniciar(lugar) {
     const limitar = (v) => Math.max(-1, Math.min(1, v));
     alvo.x = -limitar((e.clientX - caixa.left - caixa.width / 2) / caixa.width) * 0.2 * forca;
     alvo.y = limitar((e.clientY - caixa.top - caixa.height / 2) / caixa.height) * 0.25 * forca;
+    andar();
   };
   const soltar = (e) => {
     if (e.pointerId !== dedo.id) return;
     dedo.id = null;
     alvo.x = alvo.y = 0;
     lugar.classList.remove('arrastando');
+    despertar();
   };
+  lugar.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') despertar(); });
   lugar.addEventListener('pointerdown', (e) => {
     if (!desenhar || !e.isPrimary || e.button !== 0) return;
     Object.assign(dedo, { id: e.pointerId, x: e.clientX, y: e.clientY });
     impulso = 0;
     lugar.setPointerCapture(e.pointerId);
     lugar.classList.add('arrastando');
+    despertar();
   });
   lugar.addEventListener('pointermove', (e) => {
     if (e.pointerId !== dedo.id) return;
@@ -386,7 +425,14 @@ function iniciar(lugar) {
   lugar.addEventListener('pointercancel', soltar);
   const cabecalho = lugar.parentElement;
   cabecalho.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && dedo.id === null) inclinar(e, 0.7); });
-  cabecalho.addEventListener('pointerleave', () => { if (dedo.id === null) alvo.x = alvo.y = 0; });
+  cabecalho.addEventListener('pointerleave', () => {
+    if (dedo.id !== null) return;
+    alvo.x = alvo.y = 0;
+    andar();
+  });
+  // at rest the picture is redrawn only when something changes it: the light of the scroll, the size
+  window.addEventListener('scroll', andar, { passive: true });
+  new ResizeObserver(andar).observe(lugar);
 
   // loaded only when the header shows up; paused while it is off screen or the tab is hidden
   const observador = new IntersectionObserver((entradas) => {
