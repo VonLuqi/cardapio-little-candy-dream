@@ -155,3 +155,21 @@ test('the page loads the sheet and calls the motion in three places', () => {
   }
   assert.match(js, /new CustomEvent\('lc:abertura', \{ detail: \{ categoria \} \}\)/);
 });
+
+test('cards on the first screen are painted as they are; only the ones further down wait', () => {
+  assert.match(js, /requestAnimationFrame\(\(\) => \{\s*for \(const cartao of raiz\.querySelectorAll/);
+  assert.match(js, /if \(height && top < window\.innerHeight\) continue;\s*cartao\.classList\.add\('lc-espera'\)/);
+});
+
+test('loading: what the menu will move stays unseen, and shows up if the menu never comes', () => {
+  const folha = ler('../css/vitrine.css');
+  assert.match(folha, /@media \(scripting: enabled\) \{\s*body:has\(\.carregando\) :is\(\.abas, \.info, \.rodape\) \{\s*visibility: hidden;/);
+  assert.match(folha, /animation: desistir-de-esperar 0s 6s forwards;/);
+  assert.match(folha, /#vitrine > \.carregando \{\s*visibility: visible;/);
+});
+
+test('leaving for a panel keeps the browser from scrolling on "back"', () => {
+  const vitrine = ler('../script/vitrine.mjs');
+  assert.match(vitrine, /function lembrar\(abridor\) \{[^}]*\}[^}]*history\.scrollRestoration = 'manual';/);
+  assert.match(vitrine, /window\.scrollTo\(0, y\);\s*history\.scrollRestoration = 'auto';/);
+});

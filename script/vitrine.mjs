@@ -193,7 +193,11 @@ function iniciar(dados) {
   /** Button of a product (or of the kit) on screen in the current view. */
   const botaoDe = (id) => vitrine.querySelector(`.secao:not([hidden]) button[data-id="${CSS.escape(id)}"]`);
 
-  const lembrar = (abridor) => { volta = { abridor, y: window.scrollY, largura: window.innerWidth }; };
+  function lembrar(abridor) {
+    volta = { abridor, y: window.scrollY, largura: window.innerWidth };
+    // on "back" the browser would scroll this entry to its anchor: the page restores the place itself
+    history.scrollRestoration = 'manual';
+  }
 
   function voltarDaJanela() {
     if (!volta) return;
@@ -201,6 +205,7 @@ function iniciar(dados) {
     volta = null;
     // after a change of width (sheet closed by turning into desktop) the old position means nothing
     if (largura === window.innerWidth) window.scrollTo(0, y);
+    history.scrollRestoration = 'auto';
     // the opener may be gone: the bag bar of an emptied bag
     (abridor?.getClientRects().length ? abridor : vitrine).focus({ preventScroll: true });
   }

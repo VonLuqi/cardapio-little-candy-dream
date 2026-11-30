@@ -302,6 +302,27 @@ a {
   color: var(--cacau-2);
 }
 
+/* while the menu loads, what its arrival moves stays unseen: hidden boxes do not count as layout shift,
+   not even when a link to a section scrolls in the same frame. If the menu never comes, they show up. */
+@media (scripting: enabled) {
+  body:has(.carregando) :is(.abas, .info, .rodape) {
+    visibility: hidden;
+    animation: desistir-de-esperar 0s 6s forwards;
+  }
+
+  #vitrine:has(> .carregando) {
+    visibility: hidden;
+  }
+
+  #vitrine > .carregando {
+    visibility: visible;
+  }
+}
+
+@keyframes desistir-de-esperar {
+  to { visibility: visible; }
+}
+
 .secao {
   padding-top: var(--espaco-16);
   scroll-margin-top: 52px;

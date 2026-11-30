@@ -38,7 +38,7 @@ function anunciarAbertura(categoria) {
   if (!reduzido()) document.dispatchEvent(new CustomEvent('lc:abertura', { detail: { categoria } }));
 }
 
-// ---------- list: cards come in as they appear on screen ----------
+// ---------- list: cards further down come in as they appear on screen ----------
 export function cascata(raiz) {
   if (reduzido() || !('IntersectionObserver' in window)) return;
   const observador = new IntersectionObserver((entradas) => {
@@ -50,10 +50,16 @@ export function cascata(raiz) {
       target.addEventListener('animationend', () => target.classList.remove('lc-entra'), { once: true });
     });
   });
-  for (const cartao of raiz.querySelectorAll('.secao .card')) {
-    cartao.classList.add('lc-espera');
-    observador.observe(cartao);
-  }
+  // next frame: the first view is laid out and scrolled, and not painted yet
+  requestAnimationFrame(() => {
+    for (const cartao of raiz.querySelectorAll('.secao .card')) {
+      const { top, height } = cartao.getBoundingClientRect();
+      // the first screen (and what is above it) is painted as it is; hidden views have no height
+      if (height && top < window.innerHeight) continue;
+      cartao.classList.add('lc-espera');
+      observador.observe(cartao);
+    }
+  });
 }
 
 // ---------- tabs: one indicator slides to the chosen tab ----------
