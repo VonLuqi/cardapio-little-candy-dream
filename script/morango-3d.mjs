@@ -256,6 +256,15 @@ export function desenhaPorSoftware(gl) {
   return /swiftshader|llvmpipe|softpipe|software/i.test(nome);
 }
 
+/**
+ * Time since the previous frame (0 for the first one): `real` is the wall clock, which decides when
+ * the motion is over; `dt` is capped and only moves things, so a slow frame never jumps.
+ */
+export function relogio(antes, agora) {
+  const real = antes ? agora - antes : 0;
+  return { real, dt: Math.min(64, real) };
+}
+
 function iniciar(lugar) {
   const pouco = window.matchMedia('(prefers-reduced-motion: reduce)');
   const permitido = () => podeAnimar({
@@ -283,9 +292,9 @@ function iniciar(lugar) {
   /** Draws one frame and goes on only while something is still moving: no endless loop. */
   function passo(agora) {
     quadro = 0;
-    const dt = antes ? Math.min(64, agora - antes) : 0;
+    const { real, dt } = relogio(antes, agora);
     antes = agora;
-    tempo += dt;
+    tempo += real;
     const parado = tempo < TROCA_MS;
     const { folego, brilho } = ritmo(tempo - despertou, fim - tempo);
     if (!parado && dedo.id === null) giro += (folego * dt * Math.PI * 2) / VOLTA_MS + impulso * dt;

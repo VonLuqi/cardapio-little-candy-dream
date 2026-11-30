@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import {
-  ABERTURA_MS, desenhaPorSoftware, DESPERTO_MS, giroDaAbertura, lerModelo, MATERIAIS, podeAnimar, QUADRO, ritmo,
+  ABERTURA_MS, desenhaPorSoftware, DESPERTO_MS, giroDaAbertura, lerModelo, MATERIAIS, podeAnimar, QUADRO, relogio,
+  ritmo,
 } from '../script/morango-3d.mjs';
 import { MeshoptDecoder } from '../script/meshopt-decoder.mjs';
 import { ler } from './ajuda.mjs';
@@ -85,6 +86,26 @@ test('by itself the strawberry moves less than 5 s, brakes to a stop and shows o
   assert.equal(aceso.filter((a, i) => a && !aceso[i - 1]).length, 1);
   assert.equal(aceso.at(-1), false);
   assert.equal(ritmo(DESPERTO_MS * 3, -DESPERTO_MS * 2).folego, 0);
+});
+
+test('slow devices stop on time too: rest follows the wall clock, movement stays capped', () => {
+  assert.deepEqual(relogio(0, 5000), { real: 0, dt: 0 });
+  assert.deepEqual(relogio(1000, 1016), { real: 16, dt: 16 });
+  assert.deepEqual(relogio(1000, 1200), { real: 200, dt: 64 });
+  for (const fps of [60, 14, 12, 10, 5]) {
+    const intervalo = 1000 / fps;
+    let antes = 0;
+    let tempo = 0;
+    let agora = 1000;
+    for (; tempo < DESPERTO_MS; agora += intervalo) {
+      tempo += relogio(antes, agora).real;
+      antes = agora;
+    }
+    const parede = agora - intervalo - 1000;
+    assert.ok(parede <= 5000, `${fps} fps: stops after ${Math.round(parede)} ms`);
+  }
+  // the viewer counts its time with that clock
+  assert.match(ler('../script/morango-3d.mjs'), /const \{ real, dt \} = relogio\(antes, agora\);\s+antes = agora;\s+tempo \+= real;/);
 });
 
 test('software renderers are refused; the debug extension is asked only where the name is masked', () => {
