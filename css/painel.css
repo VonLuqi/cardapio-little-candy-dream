@@ -259,6 +259,7 @@ img.painel-arte-corpo {
 
 .passo {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--espaco-4);
   min-height: 48px;
