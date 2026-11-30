@@ -116,8 +116,14 @@ html:has(.painel[open]) {
   flex: none;
 }
 
-.painel-arte-corpo {
-  aspect-ratio: 358 / 160;
+img.painel-arte-corpo {
+  width: 100%;
+  height: 160px;
+  aspect-ratio: auto;
+  padding: var(--espaco-8);
+  border-radius: var(--raio-12);
+  background: var(--creme);
+  object-fit: contain;
 }
 
 .painel-desc {
@@ -427,14 +433,25 @@ html:has(.painel[open]) {
   }
 
   .painel-arte-lado {
-    display: block;
+    display: flex;
     flex: 0 0 41.3%;
+    align-items: center;
+    justify-content: center;
     height: 100%;
-    aspect-ratio: auto;
-    border-radius: 0;
+    padding: var(--espaco-24);
+    background: var(--creme);
   }
 
-  .painel-arte-corpo,
+  .painel-arte-lado img.arte {
+    width: 100%;
+    max-height: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 0;
+    background: transparent;
+    object-fit: contain;
+  }
+
+  img.painel-arte-corpo,
   .painel-alca {
     display: none;
   }

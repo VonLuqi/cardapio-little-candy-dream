@@ -57,3 +57,8 @@ test('Natal: intro quote, order ahead and the Pêssego badge; no raffle, coupon 
   assert.match(ler('../script/vitrine-painel.mjs'), /'natal-pave': \{ Pêssego: 'Clássico de Natal' \}/);
   assert.doesNotMatch(html + ler('../data/produtos.json'), /sorteio|cupom|19\/12/i);
 });
+
+test('no visual Rascunho tag or resolved watercolor placeholder comment remains', () => {
+  assert.doesNotMatch(html, /class="rascunho"|Rascunho para revisão|placeholder for the watercolor/);
+  assert.ok(html.includes('<!-- placeholder for the 3D strawberry of a later phase -->'));
+});

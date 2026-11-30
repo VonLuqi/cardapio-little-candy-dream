@@ -3,10 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import {
-  COM_ARTE_PROPRIA, ilustracaoDaCategoria, ilustracaoDoProduto, produtosDa,
+  COM_ARTE_PROPRIA, ilustracaoDaCategoria, ilustracaoDoPainel, ilustracaoDoProduto, produtosDa,
 } from '../script/vitrine-regras.mjs';
+import { kitDo } from '../script/kit.mjs';
 import { secao } from '../script/vitrine-secoes.mjs';
-import { dados, produto } from './ajuda.mjs';
+import { dados, ler, produto } from './ajuda.mjs';
 
 const raiz = new URL('../', import.meta.url);
 const PASTA = 'assets/images/ilustracoes/';
@@ -100,5 +101,30 @@ test('files are transparent WebP of their width: 320 up to 20 KB, 480 up to 24 K
     assert.equal(bytes.toString('latin1', 0, 4) + bytes.toString('latin1', 8, 16), 'RIFFWEBPVP8X', nome);
     assert.ok(bytes[20] & 0x10, `${nome}: no alpha`);
     assert.deepEqual([bytes.readUIntLE(24, 3) + 1, bytes.readUIntLE(27, 3) + 1], [largura, altura], nome);
+  }
+});
+
+test('panel art: own watercolor on the 8 painted products, category watercolor on the rest and on Kit Festa', () => {
+  for (const p of dados.produtos) {
+    const arte = ilustracaoDoPainel(p);
+    if (COM_ARTE_PROPRIA.includes(p.id)) {
+      assert.equal(arte.src, `${PASTA}${p.id}.webp`, p.id);
+      assert.equal(arte.alt, `Ilustração: ${p.nome}`, p.id);
+    } else {
+      assert.equal(arte.src, `${PASTA}${p.categoria}.webp`, p.id);
+      assert.equal(arte.alt, '', p.id);
+    }
+  }
+  const arteKit = ilustracaoDoPainel(kitDo(dados));
+  assert.equal(arteKit.src, `${PASTA}kit-festa.webp`);
+  assert.equal(arteKit.alt, '');
+});
+
+test('no placeholder art helper or empty art boxes remain', () => {
+  const dom = ler('../script/vitrine-dom.mjs');
+  assert.doesNotMatch(dom, /export const arte\b|Placeholder for the watercolor/);
+  assert.doesNotMatch(ler('../index.html'), /<div[^>]+class="(?:[^"]*\s)?arte(?:\s[^"]*)?"/);
+  for (const arq of ['vitrine-painel', 'kit-painel', 'sacola-painel']) {
+    assert.doesNotMatch(ler(`../script/${arq}.mjs`), /\barte\(/, arq);
   }
 });

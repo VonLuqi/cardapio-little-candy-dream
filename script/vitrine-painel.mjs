@@ -4,11 +4,14 @@
  * The caller owns the address and history.
  */
 import {
-  distribuiPorSabor, escolhaInicial, escolhaPendente, formatarBRL, orcar, PASSO_SABOR,
+  distribuiPorSabor, escolhaInicial, escolhaPendente, formatarBRL, ilustracaoDoPainel, orcar, PASSO_SABOR,
 } from './vitrine-regras.mjs';
 import { montarItem } from './sacola.mjs';
 import { vistaDoKit } from './kit-painel.mjs';
-import { arte, chip, el, grupoDeChips, ligarDialogo, passo, semQuebra } from './vitrine-dom.mjs';
+import { chip, el, grupoDeChips, ilustracao, ligarDialogo, passo, semQuebra } from './vitrine-dom.mjs';
+
+const LARGURA_NO_PAINEL_CORPO = '(max-width: 639.98px) calc(100vw - 32px), 608px';
+const LARGURA_NO_PAINEL_LADO = '380px';
 
 const nomeDaUnidade = (precoPor) => (precoPor === 'kg' ? 'kg' : precoPor === 'porção' ? 'porção' : 'unidade');
 
@@ -113,7 +116,7 @@ const vistaDoProduto = {
   desenhar(produto, escolha) {
     const preco = linhaDePreco(produto);
     return [
-      arte('painel-arte-corpo'),
+      ilustracao(ilustracaoDoPainel(produto), LARGURA_NO_PAINEL_CORPO, 'painel-arte-corpo'),
       el('p', { class: 'painel-desc' }, produto.descricaoCurta),
       ...(produto.obs ? [el('p', { class: produto.obsDestaque ? 'painel-obs destaque' : 'painel-obs' }, semQuebra(produto.obs))] : []),
       ...(preco ? [el('p', { class: 'preco' }, semQuebra(preco))] : []),
@@ -184,6 +187,7 @@ const vistaDoProduto = {
  * @param aoFechar     called when the customer closed the panel (X, Esc, veil, after adding)
  */
 export function criarPainel({ dialogo, alergenos, bloqueio, aoAdicionar, aoFechar }) {
+  const arteLado = dialogo.querySelector('.painel-arte-lado');
   const titulo = dialogo.querySelector('#painel-titulo');
   const corpo = dialogo.querySelector('.painel-corpo');
   const avisoCento = dialogo.querySelector('.aviso-cento');
@@ -244,7 +248,12 @@ export function criarPainel({ dialogo, alergenos, bloqueio, aoAdicionar, aoFecha
       escolha = vista.escolhaInicial(produto, tocado);
       dialogo.dataset.cat = produto.categoria;
       titulo.textContent = produto.nome;
+      const imagemLado = ilustracao({ ...ilustracaoDoPainel(produto), alt: '' }, LARGURA_NO_PAINEL_LADO);
+      imagemLado.loading = 'eager';
+      arteLado.replaceChildren(imagemLado);
       corpo.replaceChildren(...vista.desenhar(produto, escolha));
+      const imagemCorpo = corpo.querySelector('.painel-arte-corpo');
+      if (imagemCorpo) imagemCorpo.loading = 'eager';
       atualizar();
       dialogo.returnValue = '';
       if (!dialogo.open) dialogo.showModal();
