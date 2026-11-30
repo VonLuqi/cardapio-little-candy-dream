@@ -4,7 +4,7 @@
  * A bag is `{ itens, dados }`; only guardarNaSacola touches the browser.
  */
 import { distribuiPorSabor, formatarBRL, orcar, valorDoRotulo } from './vitrine-regras.mjs';
-import { precoDoKit } from './kit.mjs';
+import { MINIMO_DE_KITS, precoDoKit } from './kit.mjs';
 
 export const CHAVE = 'lcd_carrinho_v1';
 export const VERSAO = 2;
@@ -133,8 +133,9 @@ export function adicionarNaSacola(salvo, item, uid) {
 
 export const remover = (itens, chave) => itens.filter((i) => chaveDoItem(i) !== chave);
 
-/** Smallest quantity a line may have. */
-export const minimoDoItem = (item, produto) => produto?.pedidoMinimo || item.pedidoMinimo || 1;
+/** Smallest quantity a line may have. A kit follows today's rule, whatever an old saved line says. */
+export const minimoDoItem = (item, produto) => (item.unidade === 'kit'
+  ? MINIMO_DE_KITS : produto?.pedidoMinimo || item.pedidoMinimo || 1);
 
 /** `de` plus `passos`, stopping at `minimo` (a value already below it does not move down). */
 const somarAte = (de, passos, minimo) => Math.max(de + passos, Math.min(de, minimo));

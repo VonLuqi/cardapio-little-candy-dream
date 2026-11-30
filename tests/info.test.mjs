@@ -1,7 +1,7 @@
 // Sobre, Como encomendar, Antes de pedir, footer and the texts of the old Natal page.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AVISO_MINIMO, AVISOS_DE_ITEM } from '../script/kit.mjs';
+import { AVISOS_DE_ITEM, MINIMO_DE_KITS } from '../script/kit.mjs';
 import { dados, ler, produto } from './ajuda.mjs';
 
 const html = ler('../index.html');
@@ -37,17 +37,27 @@ test('minimum orders written in the text are the ones of the data', () => {
   assert.ok(texto.includes(`Morango do Amor: mínimo de ${produto('morango-do-amor').pedidoMinimo} unidades`));
 });
 
-test('facts the owner still has to give are hidden, each one marked for later', () => {
-  const kit = ler('../script/kit.mjs');
+test('facts the owner still has to give point to WhatsApp, each one marked for later', () => {
+  const codigo = ler('../script/kit.mjs') + ler('../script/kit-painel.mjs');
   assert.doesNotMatch(texto, /\[A |a definir|por vocês/i);
-  assert.doesNotMatch(kit + ler('../script/kit-painel.mjs'), /\[[A-ZÀ-Ú][^\]\n]* [^\]\n]*: |a definir pela/);
-  assert.equal(html.match(/<!-- PENDENTE-VANESSA:/g).length, 3);
-  assert.ok(kit.includes('PENDENTE-VANESSA: quantidade mínima de kits') && kit.includes('PENDENTE-VANESSA: sabores do suco'));
-  assert.equal(AVISO_MINIMO, '');
-  assert.deepEqual(AVISOS_DE_ITEM, {});
-  // nothing empty is left on the page: no paragraph for a missing note, no box at the end of Natal
-  assert.match(ler('../script/kit-painel.mjs'), /AVISO_MINIMO \? \[el\('p'/);
-  assert.equal(html.match(/<template id="natal-pendente">([\s\S]*?)<\/template>/)[1].replace(/<!--[\s\S]*?-->/g, '').trim(), '');
+  assert.doesNotMatch(codigo, /\[[A-ZÀ-Ú][^\]\n]* [^\]\n]*: |a definir pela/);
+  // Sobre, Antes de pedir and Natal: marker followed by the contact line
+  const linha = `<a href="${dados.meta.whatsapp}" target="_blank" rel="noopener noreferrer">Entre em contato</a> para mais informações.</p>`;
+  const marcadas = [...html.matchAll(/<!-- PENDENTE-VANESSA:(?:(?!-->)[\s\S])*-->\s*<p[^>]*>(.*)/g)].map((m) => m[1]);
+  assert.deepEqual(marcadas, [linha, linha, linha]);
+  assert.equal(html.match(/PENDENTE-VANESSA/g).length, 3);
+  assert.doesNotMatch(codigo, /PENDENTE-VANESSA/);
+});
+
+test('kit: minimum of 6 announced, juice flavor chosen by the customer', () => {
+  assert.equal(MINIMO_DE_KITS, 6);
+  assert.match(ler('../script/kit-painel.mjs'), /`Mínimo de \$\{plural\(MINIMO_DE_KITS, 'kit', 'kits'\)\} por pedido\.`/);
+  assert.deepEqual(AVISOS_DE_ITEM, {
+    'kit-suco-caixinha': 'O sabor do suco é você quem escolhe: escreva nas Observações da sacola.',
+  });
+  // the free field the juice note points to exists and goes into the message
+  assert.match(html, /<span>Observações \(opcional\)<\/span>\s*<textarea name="obs"/);
+  assert.match(ler('../script/pedido.mjs'), /_Observações: \$\{obs\.trim\(\)\}_/);
 });
 
 test('Natal: intro quote, order ahead and the Pêssego badge; no raffle, coupon or old deadline', () => {

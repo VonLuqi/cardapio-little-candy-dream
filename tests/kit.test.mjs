@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import {
   escolhaDoKit, kitDo, MINIMO_DE_KITS, montarItemDoKit, opcoesDoItem, orcarKit, pendenciaDoKit, precoDoKit,
 } from '../script/kit.mjs';
-import { adicionarNaSacola, lerSacola, reprecificar } from '../script/sacola.mjs';
+import {
+  adicionarNaSacola, chaveDoItem, lerSacola, minimoDoItem, mudarQuantidade, reprecificar,
+} from '../script/sacola.mjs';
 import { dados, produto } from './ajuda.mjs';
 
 const kit = kitDo(dados);
@@ -22,16 +24,16 @@ test('four items with the menu prices', () => {
 });
 
 test('start: nothing marked, one kit, not ready', () => {
-  assert.deepEqual(escolhaDoKit(), { marcados: [], opcoes: {}, quantidade: 1 });
-  assert.equal(MINIMO_DE_KITS, 1, 'owner pending: the old page allows one kit');
+  assert.deepEqual(escolhaDoKit(), { marcados: [], opcoes: {}, quantidade: 6 });
+  assert.equal(MINIMO_DE_KITS, 6, 'minimum order set by the owner');
   assert.equal(pendenciaDoKit(kit, escolhaDoKit()), 'Escolha os itens do kit');
-  assert.deepEqual(orcarKit(kit, escolhaDoKit()), { itens: 0, porKit: 0, quantidade: 1, total: 0 });
+  assert.deepEqual(orcarKit(kit, escolhaDoKit()), { itens: 0, porKit: 0, quantidade: 6, total: 0 });
 });
 
 test('tapped card: that item starts marked; the sandwich still asks for its option', () => {
-  assert.deepEqual(escolhaDoKit('kit-suco-caixinha'), { marcados: ['kit-suco-caixinha'], opcoes: {}, quantidade: 1 });
+  assert.deepEqual(escolhaDoKit('kit-suco-caixinha'), { marcados: ['kit-suco-caixinha'], opcoes: {}, quantidade: 6 });
   assert.equal(pendenciaDoKit(kit, escolhaDoKit('kit-suco-caixinha')), '');
-  assert.equal(orcarKit(kit, escolhaDoKit('kit-salada-frutas')).total, 7);
+  assert.equal(orcarKit(kit, escolhaDoKit('kit-salada-frutas')).total, 6 * 7);
   assert.equal(pendenciaDoKit(kit, escolhaDoKit(SANDUICHE)), 'Escolha Sanduíche Natural ou Salgadinho');
 });
 
@@ -52,7 +54,7 @@ test('sandwich or savory snack: one of the two must be chosen', () => {
 
 test('saved item: unit "kit", items in menu order', () => {
   assert.deepEqual(montarItemDoKit(kit, exemplo), {
-    id: 'kit-festa', variante: '', nome: 'Kit Festa', preco: 16, precoLabel: 'R$ 16,00 / kit', unidade: 'kit', pedidoMinimo: 1,
+    id: 'kit-festa', variante: '', nome: 'Kit Festa', preco: 16, precoLabel: 'R$ 16,00 / kit', unidade: 'kit', pedidoMinimo: 6,
     quantidade: 10, saboresSelecionados: ['Mini Cupcake', 'Salgadinho', 'Suco de Caixinha'],
   });
 });
@@ -71,3 +73,18 @@ test('a saved kit is repriced by item names, including kits made on the old page
   const [novo] = reprecificar(lerSacola(JSON.stringify([velho])).itens, dados.produtos).itens;
   assert.deepEqual([novo.preco, novo.precoLabel], [16, 'R$ 16,00 / kit']);
 });
+
+test('bag: a kit line starts at 6 and never goes below it; an old smaller line only goes up', () => {
+  const novo = montarItemDoKit(kit, { ...escolhaDoKit('kit-mini-cupcake') });
+  assert.equal(novo.quantidade, 6);
+  const mais = mudarQuantidade([novo], chaveDoItem(novo), 1);
+  assert.equal(mais[0].quantidade, 7);
+  const volta = mudarQuantidade(mudarQuantidade(mais, chaveDoItem(novo), -1), chaveDoItem(novo), -1);
+  assert.equal(volta[0].quantidade, 6);
+  // saved by the old site with 3 kits and a minimum of 1: kept as it is, minus does nothing
+  const antigo = { ...novo, pedidoMinimo: 1, quantidade: 3 };
+  assert.equal(minimoDoItem(antigo), 6);
+  assert.equal(mudarQuantidade([antigo], chaveDoItem(antigo), -1)[0].quantidade, 3);
+  assert.equal(mudarQuantidade([antigo], chaveDoItem(antigo), 1)[0].quantidade, 4);
+});
+

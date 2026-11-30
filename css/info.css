@@ -60,14 +60,6 @@
   font-size: var(--texto-14);
 }
 
-.pendente {
-  padding: var(--espaco-12);
-  border-radius: var(--raio-12);
-  background: var(--tinta-suave);
-  font-size: var(--texto-14);
-  font-weight: 600;
-}
-
 .info-encomenda {
   display: flex;
   flex-direction: column;
