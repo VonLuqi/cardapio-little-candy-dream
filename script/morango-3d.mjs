@@ -276,6 +276,7 @@ function iniciar(lugar) {
   let desenhar = null;
   let semChance = false; // no usable WebGL or the load failed: no more attempts
   let visivel = false;
+  let tocou = false; // the visitor already did something on the page
   let quadro = 0;
   let antes = 0;
   let tempo = 0; // milliseconds on screen since the first frame
@@ -357,7 +358,7 @@ function iniciar(lugar) {
   }
 
   async function ligar() {
-    if (tela || semChance || !visivel || !permitido()) return;
+    if (!tocou || tela || semChance || !visivel || !permitido()) return;
     const nova = document.createElement('canvas');
     // refuses software rendering: a device that slow keeps the still image
     const opcoes = { alpha: true, antialias: true, failIfMajorPerformanceCaveat: true, powerPreference: 'low-power' };
@@ -442,6 +443,17 @@ function iniciar(lugar) {
   // at rest the picture is redrawn only when something changes it: the light of the scroll, the size
   window.addEventListener('scroll', andar, { passive: true });
   new ResizeObserver(andar).observe(lugar);
+
+  // the GPU stays out of the page load: the still image holds until the visitor first does something
+  const espera = new AbortController();
+  const acordar = () => {
+    espera.abort();
+    tocou = true;
+    ligar();
+  };
+  const opcoesDaEspera = { passive: true, signal: espera.signal };
+  for (const tipo of ['pointerdown', 'touchstart', 'scroll', 'keydown']) window.addEventListener(tipo, acordar, opcoesDaEspera);
+  cabecalho.addEventListener('pointermove', acordar, opcoesDaEspera); // a mouse over the header
 
   // loaded only when the header shows up; paused while it is off screen or the tab is hidden
   const observador = new IntersectionObserver((entradas) => {

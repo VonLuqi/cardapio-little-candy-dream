@@ -128,6 +128,81 @@ test('software renderers are refused; the debug extension is asked only where th
   assert.equal(desenhaPorSoftware(placa('WebKit WebGL')), false);
 });
 
+/**
+ * Runs the viewer on a bare page of event targets, records the WebGL contexts it asks for and
+ * hands the page to `usar`.
+ */
+async function comPaginaFalsa(caso, usar) {
+  const pedidos = [];
+  const alvo = (extra) => Object.assign(new EventTarget(), extra);
+  const cabecalho = alvo();
+  const lugar = alvo({
+    parentElement: cabecalho,
+    classList: { add() {}, remove() {} },
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 1, height: 1 }),
+  });
+  const menosMovimento = alvo({ matches: false });
+  const pagina = { pedidos, cabecalho, menosMovimento };
+  const globais = {
+    window: alvo({ matchMedia: () => menosMovimento, scrollY: 0 }),
+    document: alvo({
+      hidden: false,
+      querySelector: () => lugar,
+      getElementById: () => ({ querySelector: () => null }),
+      createElement: () => ({ getContext: (tipo) => { pedidos.push(tipo); return null; } }),
+    }),
+    navigator: {},
+    cancelAnimationFrame() {},
+    ResizeObserver: class { observe() {} },
+    IntersectionObserver: class {
+      constructor(avisar) { pagina.aparecer = () => avisar([{ isIntersecting: true }]); }
+
+      observe() {}
+    },
+  };
+  const antes = Object.keys(globais).map((nome) => [nome, Object.getOwnPropertyDescriptor(globalThis, nome)]);
+  for (const [nome, value] of Object.entries(globais)) Object.defineProperty(globalThis, nome, { value, configurable: true });
+  try {
+    await import(`../script/morango-3d.mjs?${caso}`); // a fresh copy of the module starts on this page
+    usar({ ...pagina, aparecer: pagina.aparecer, janela: globais.window });
+  } finally {
+    for (const [nome, descritor] of antes) {
+      if (descritor) Object.defineProperty(globalThis, nome, descritor);
+      else delete globalThis[nome];
+    }
+  }
+}
+
+const evento = (tipo) => Object.assign(new Event(tipo), { pointerType: 'mouse' });
+
+test('no WebGL context until the visitor does something', async () => {
+  for (const [caso, onde, tipo] of [
+    ['toque', 'janela', 'pointerdown'], ['dedo', 'janela', 'touchstart'], ['rolagem', 'janela', 'scroll'],
+    ['tecla', 'janela', 'keydown'], ['mouse', 'cabecalho', 'pointermove'],
+  ]) {
+    await comPaginaFalsa(caso, (pagina) => {
+      pagina.aparecer();
+      // neither showing up nor the setting for less motion changing starts it
+      pagina.menosMovimento.dispatchEvent(evento('change'));
+      assert.deepEqual(pagina.pedidos, [], `${caso}: before`);
+      pagina[onde].dispatchEvent(evento(tipo));
+      assert.deepEqual(pagina.pedidos, ['webgl2', 'webgl'], `${caso}: after ${tipo}`);
+      // once: no second attempt on a device without WebGL
+      pagina[onde].dispatchEvent(evento(tipo));
+      assert.equal(pagina.pedidos.length, 2, `${caso}: once`);
+    });
+  }
+});
+
+test('a touch before the header shows up starts the 3D when it does', async () => {
+  await comPaginaFalsa('antes', (pagina) => {
+    pagina.janela.dispatchEvent(evento('pointerdown'));
+    assert.deepEqual(pagina.pedidos, []);
+    pagina.aparecer();
+    assert.deepEqual(pagina.pedidos, ['webgl2', 'webgl']);
+  });
+});
+
 test('page hooks: slot, stylesheet, script, still image and the lc:abertura contract', () => {
   const html = ler('../index.html');
   assert.match(html, /<span class="morango" aria-hidden="true"><\/span>/);
